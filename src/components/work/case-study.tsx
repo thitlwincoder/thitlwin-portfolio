@@ -103,7 +103,7 @@ export function CaseStudy({ project, nextProject }: { project: Project; nextProj
         </div>
 
         <div className="shell mt-20 sm:mt-28">
-          <p className="max-w-4xl font-display text-[clamp(1.65rem,2.9vw,2.7rem)] leading-[1.18] text-ink/90">
+          <p className="reveal max-w-4xl font-display text-[clamp(1.65rem,2.9vw,2.7rem)] leading-[1.18] text-ink/90">
             {project.intro}
           </p>
         </div>
@@ -117,7 +117,7 @@ export function CaseStudy({ project, nextProject }: { project: Project; nextProj
           <h2 className="display-section mt-10 max-w-3xl text-balance">
             {copy.caseStudy.outcomeHeading}
           </h2>
-          <div className="mt-12 grid grid-cols-2 gap-x-6 gap-y-10 sm:gap-x-10 lg:grid-cols-4">
+          <div className="reveal mt-12 grid grid-cols-2 gap-x-6 gap-y-10 sm:gap-x-10 lg:grid-cols-4">
             {project.outcome.map((stat) => (
               <div key={stat.label} className="border-t pt-5">
                 <p className="font-display text-6xl leading-none text-[color:var(--project-accent)] sm:text-7xl">
@@ -133,7 +133,7 @@ export function CaseStudy({ project, nextProject }: { project: Project; nextProj
           <div className="border-b pb-6">
             <p className="eyebrow text-smoke">{copy.caseStudy.galleryKicker}</p>
           </div>
-          <div className="mt-10 grid gap-6 sm:grid-cols-12 sm:gap-8">
+          <div className="reveal mt-10 grid gap-6 sm:grid-cols-12 sm:gap-8">
             {project.gallery.map((image, index) => (
               <figure
                 key={`${image.src}-${index}`}
