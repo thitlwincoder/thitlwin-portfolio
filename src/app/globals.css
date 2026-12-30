@@ -70,8 +70,8 @@ a {
 }
 
 .display-hero {
-  font-size: clamp(2.2rem, 8.4vw, 7.8rem);
-  line-height: 1.08;
+  font-size: clamp(2.1rem, 7.8vw, 7rem);
+  line-height: 1.1;
   letter-spacing: -0.02em;
 }
 
@@ -214,10 +214,10 @@ a {
 
 @keyframes cloud-drift {
   from {
-    transform: translate3d(-2.5%, 0, 0);
+    transform: translate3d(-26px, 0, 0);
   }
   to {
-    transform: translate3d(2.5%, 0, 0);
+    transform: translate3d(26px, 0, 0);
   }
 }
 
@@ -258,6 +258,7 @@ a {
 }
 
 .art-sway {
+  transform-box: fill-box;
   transform-origin: 50% 100%;
   animation: sway 7s ease-in-out infinite alternate;
 }

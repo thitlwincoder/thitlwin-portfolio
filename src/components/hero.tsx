@@ -1,43 +1,55 @@
 import { copy } from "@/content/copy";
-import { InkField } from "./ink-field";
+import { HeroArt } from "./hero-art";
+
+function LeafMark() {
+  return (
+    <svg viewBox="0 0 24 24" className="size-4 shrink-0" aria-hidden="true">
+      <path
+        d="M4 19 C5 9 11 4 20 4 C20 13 15 19 5 19 Z"
+        fill="currentColor"
+      />
+      <path d="M5 19 C8 14 12 10 17 7" stroke="#f6efe0" strokeWidth="1.6" fill="none" strokeLinecap="round" />
+    </svg>
+  );
+}
 
 export function Hero() {
   return (
-    <section className="relative isolate flex min-h-svh flex-col overflow-hidden">
-      <InkField className="absolute inset-0 -z-10 h-full w-full bg-bg" />
-      <div
-        aria-hidden
-        className="absolute inset-0 -z-20 bg-[radial-gradient(120%_90%_at_70%_20%,#1c1714_0%,#0c0b0a_60%)]"
-      />
+    <section className="relative isolate flex min-h-svh flex-col overflow-hidden bg-bg">
+      <HeroArt />
 
       <div className="shell relative flex flex-1 flex-col pt-28 sm:pt-32">
-        <p className="eyebrow rise-line text-ink/70" style={{ animationDelay: "80ms" }}>
+        <p
+          className="eyebrow rise-line inline-flex items-center gap-2 text-ink/75"
+          style={{ animationDelay: "80ms" }}
+        >
+          <LeafMark />
           {copy.hero.eyebrow}
         </p>
 
-        <div className="flex flex-1 flex-col justify-center py-14 sm:py-16">
-          <h1 className="display-hero text-ink">
-            {copy.hero.headline.map((line, index) => (
-              <span key={line.text} className="rise-mask">
-                <span
-                  className={`rise-line ${line.accent ? "text-accent" : ""}`}
-                  style={{ animationDelay: `${180 + index * 110}ms` }}
-                >
-                  {line.text}
+        <div className="flex flex-1 flex-col justify-center py-10 sm:py-12">
+          <div className="max-w-5xl">
+            <h1 className="display-hero text-ink">
+              {copy.hero.headline.map((line, index) => (
+                <span key={line.text} className="rise-mask">
+                  <span
+                    className={`rise-line ${line.accent ? "text-accent" : ""}`}
+                    style={{ animationDelay: `${180 + index * 110}ms` }}
+                  >
+                    {line.text}
+                  </span>
                 </span>
-              </span>
-            ))}
-          </h1>
+              ))}
+            </h1>
 
-          <div className="mt-12 grid gap-8 md:grid-cols-12 md:items-end">
-            <p className="max-w-xl text-pretty text-base leading-relaxed text-ink/75 sm:text-lg md:col-span-7">
+            <p className="mt-7 max-w-xl text-pretty text-base leading-relaxed text-ink/80 sm:text-lg">
               {copy.hero.sub}
             </p>
 
-            <div className="flex flex-wrap items-center gap-3 md:col-span-5 md:justify-end">
+            <div className="mt-8 flex flex-wrap items-center gap-3">
               <a
                 href="#work"
-                className="group inline-flex items-center gap-2.5 bg-ink px-6 py-3.5 text-sm font-medium text-bg transition-colors duration-300 hover:bg-accent hover:text-bg"
+                className="group inline-flex items-center gap-2.5 rounded-full bg-ink px-7 py-3.5 text-sm font-medium text-paper shadow-[0_16px_34px_-18px_rgba(42,42,36,0.7)] transition-all duration-300 hover:-translate-y-0.5 hover:bg-accent"
               >
                 {copy.hero.ctaWork}
                 <span
@@ -49,7 +61,7 @@ export function Hero() {
               </a>
               <a
                 href="#contact"
-                className="inline-flex items-center gap-2.5 border border-ink/25 px-6 py-3.5 text-sm text-ink transition-colors duration-300 hover:border-ink hover:bg-ink/5"
+                className="inline-flex items-center gap-2.5 rounded-full border border-ink/25 bg-paper/70 px-7 py-3.5 text-sm text-ink backdrop-blur-sm transition-all duration-300 hover:-translate-y-0.5 hover:border-ink hover:bg-paper"
               >
                 {copy.hero.ctaContact}
               </a>
@@ -57,15 +69,15 @@ export function Hero() {
           </div>
         </div>
 
-        <div className="flex flex-wrap items-center justify-between gap-4 border-t py-5">
-          <p className="eyebrow flex items-center gap-2.5 text-ink/60">
+        <div className="flex flex-wrap items-center justify-between gap-4 border-t border-ink/15 py-5">
+          <p className="eyebrow flex items-center gap-2.5 text-ink/70">
             <span className="relative flex size-2">
               <span className="absolute inline-flex size-full rounded-full bg-accent opacity-70 motion-safe:animate-ping" />
               <span className="relative inline-flex size-2 rounded-full bg-accent" />
             </span>
             {copy.hero.status}
           </p>
-          <p className="eyebrow flex items-center gap-2 text-ink/50">
+          <p className="eyebrow flex items-center gap-2 text-ink/60">
             <span>{copy.hero.location}</span>
             <span aria-hidden>·</span>
             <span>{copy.hero.scroll} ↓</span>
