@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import { asset } from "@/lib/asset";
 import Link from "next/link";
 import { ViewTransition, type ComponentType } from "react";
 import { ReadingHillScene, StudyDeskScene } from "@/components/art/scenes";
@@ -61,7 +62,7 @@ export function SelectedWork() {
                           <Scene className="h-full w-full" />
                         ) : (
                           <Image
-                            src={project.cover.src}
+                            src={asset(project.cover.src)}
                             alt={project.cover.alt}
                             width={project.cover.width}
                             height={project.cover.height}

@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import { asset } from "@/lib/asset";
 import { useEffect, useRef, useState } from "react";
 import type { ProjectSection } from "@/content/projects";
 
@@ -41,7 +42,7 @@ export function CaseStudySections({ sections }: { sections: ProjectSection[] }) 
               {sections.map((section, index) => (
                 <Image
                   key={section.id}
-                  src={section.image.src}
+                  src={asset(section.image.src)}
                   alt={section.image.alt}
                   fill
                   sizes="(min-width: 1024px) 42vw, 100vw"
@@ -85,7 +86,7 @@ export function CaseStudySections({ sections }: { sections: ProjectSection[] }) 
 
               <div className="relative mt-9 lg:hidden">
                 <Image
-                  src={section.image.src}
+                  src={asset(section.image.src)}
                   alt={section.image.alt}
                   width={section.image.width}
                   height={section.image.height}

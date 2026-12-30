@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import { asset } from "@/lib/asset";
 import Link from "next/link";
 import { ViewTransition, type CSSProperties } from "react";
 import { copy } from "@/content/copy";
@@ -69,7 +70,7 @@ export function CaseStudy({ project, nextProject }: { project: Project; nextProj
             <div className="relative flex justify-center px-5 py-10 sm:px-12 sm:py-16">
               <ViewTransition name={`cover-${project.slug}`} share="morph" default="none">
                 <Image
-                  src={project.cover.src}
+                  src={asset(project.cover.src)}
                   alt={project.cover.alt}
                   width={project.cover.width}
                   height={project.cover.height}
@@ -111,7 +112,7 @@ export function CaseStudy({ project, nextProject }: { project: Project; nextProj
             {project.gallery.map((image, index) => (
               <figure key={`${image.src}-${index}`} className={gallerySpans[index % gallerySpans.length]}>
                 <Image
-                  src={image.src}
+                  src={asset(image.src)}
                   alt={image.alt}
                   width={image.width}
                   height={image.height}
