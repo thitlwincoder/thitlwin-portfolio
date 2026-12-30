@@ -1,4 +1,4 @@
-type SceneProps = { className?: string };
+export type SceneProps = { className?: string };
 
 /* ------------------------------------------------------------------ */
 /*  Shared summer helpers                                              */
