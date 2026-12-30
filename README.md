@@ -14,9 +14,9 @@ Sections: hero vista → two things I've made → About → Experience (a painte
 - Next.js 16 (App Router) + React 19 + TypeScript
 - Tailwind CSS v4 (tokens + utilities in `src/app/globals.css`, no `tailwind.config`)
 - `next/font`: Literata (display), Source Sans 3 (body) — Latin-only on purpose; Japanese-family Google fonts pull hundreds of woff2 slices.
-- All artwork is hand-built inline SVG (`src/components/art/scenes.tsx`) in a lush summer palette, with a light grain overlay and CSS/SVG motion (cloud drift, sway, steam, floating pages, shimmer, cloud shadows, moss-puff blinks).
+- Hero artwork is painted at runtime onto a canvas by a small brush engine (`src/components/art/paint/engine.ts` + `hero.ts`), with GSAP driving the entrance, pointer/scroll parallax, pages on motion paths, birds, butterflies and moss-puff blinks. The other scenes are hand-built inline SVG (`src/components/art/scenes.tsx`) in the same summer palette.
 - Weather is a small canvas 2D field (`src/components/scene-weather.tsx`): pollen in the hero and work rows, dandelion seeds on the Experience road, fireflies at Contact. Pauses off-screen; respects `prefers-reduced-motion`.
-- Hero parallax: `HeroArt` nudges three SVG layers (far / mid / near) with pointer and scroll via CSS variables.
+- `gsap` (with `ScrollTrigger` + `MotionPathPlugin`) owns the hero motion; `SceneWeather` is a small canvas 2D layer for pollen, seeds and fireflies.
 - Original hidden "moss puff" sprites peek out in several scenes; no third-party characters.
 
 ## Run it
@@ -67,7 +67,11 @@ src/
     art/scenes.tsx            HeroScene, ReadingHillScene, StudyDeskScene, StudioScene,
                               JourneyRoadScene, DuskScene, ForestScene + Cloud/MossPuff/Butterfly
     scene-weather.tsx         canvas pollen / seeds / fireflies
-    hero-art.tsx              hero layers, pointer + scroll parallax, wash, weather, grain
+    hero.tsx                  hero copy + GSAP timeline, parallax, motion paths
+    hero-art.tsx              poster + painted canvas + wash + weather + grain
+    hero-paint.tsx            lazy canvas paint + crop-fit stage
+    art/hero-overlay.tsx      animated SVG pieces above the canvas
+    art/paint/                brush engine + hero painting
     selected-work.tsx         compact illustrated project rows
     work/case-study.tsx       case study layout
     work/case-study-sections.tsx  sticky scene + scroll-scrubbed sections

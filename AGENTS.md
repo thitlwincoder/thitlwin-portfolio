@@ -30,7 +30,7 @@ pnpm build
 ```
 
 - `pnpm build` runs the TypeScript check (there is no `typecheck` script). Playwright screenshots at 1280×900 and 390×844 were used during development; no E2E specs live in this repo — don't add any unless asked.
-- Stack: Next 16.5.3 App Router, React 19.3, Tailwind v4 (tokens in `globals.css`, no `tailwind.config`), pnpm 12. No three.js or animation libraries — all art is inline SVG + CSS + a tiny canvas 2D weather layer.
+- Stack: Next 16.5.3 App Router, React 19.3, Tailwind v4 (tokens in `globals.css`, no `tailwind.config`), gsap 3.15 (`ScrollTrigger`, `MotionPathPlugin`), pnpm 12. No three.js. Hero art is painted to canvas in code (`src/components/art/paint/`); other scenes are inline SVG + CSS.
 - `next dev` allows one dev server per directory; a second one exits and prints the existing port. Only one dev server on this app at a time.
 
 ## Layout
@@ -39,10 +39,12 @@ pnpm build
 - `src/app/work/[slug]/page.tsx` — static case studies from `src/content/projects.ts` (`generateStaticParams`). **Keep `export const instant = false`** or dev navigation validation errors on `params`.
 - `src/app/layout.tsx` — fonts, metadata, Nav/Footer/Grain; keep `data-scroll-behavior="smooth"` on `<html>` (globals set smooth scroll). Routes: `/`, `/work/[slug]`, 404, `sitemap.ts`, `robots.ts`, `opengraph-image.tsx`, `icon.svg`.
 - `src/content/` — all copy/data: `site.ts` (name, email, phone, GitHub, URL), `copy.ts` (headings/labels), `projects.ts` (case studies, accent colours, images in `public/work/<slug>/`), `resume.ts` (experience, openSource, education). Adding an object to `projects` creates the chapter panel and `/work/[slug]` page automatically; the panel uses a scene from `selected-work.tsx`'s `sceneBySlug` map, falling back to the cover image. Edit copy in `src/content/*`, not inline in components.
-- `src/components/hero-art.tsx` — full-bleed `HeroScene` over three parallax layers (`.hero-layer-far/mid/near`, driven by `--hx/--hy/--hs` CSS variables set on pointer + scroll), plus `SceneWeather` pollen, `.art-grain`, and the dark legibility wash.
+- `src/components/hero.tsx` (client) owns all hero motion with GSAP inside `gsap.context(..., root)`: entrance timeline (`.hero-line` y→0, `.hero-fade` autoAlpha), pointer `quickTo` parallax on `.hero-layer-far/mid/near`, `ScrollTrigger` scrub on `.hero-scene`, pages flying with `MotionPathPlugin` (`.hero-page`), plus planes/birds/butterflies/puff blinks. Reduced-motion returns before any GSAP; CSS keeps `.hero-line`/`.hero-fade` hidden for GSAP and unhides them under reduced-motion + a `<noscript>` style in `Hero`. Because `.hero-line` starts via CSS `translate3d(0,112%,0)`, GSAP reads it as px — animate `y: 0`, not `yPercent`.
+- `src/components/hero-art.tsx` — server component: full-bleed `HeroScene` poster + `HeroPaint` canvas (lazy paint, cover-crop, portrait anchor) inside `.hero-scene`, plus `SceneWeather` pollen, `.art-grain`, and the dark legibility wash.
+- `src/components/hero-paint.tsx` — paints `paintHero` once into a 1.2× canvas after idle, fades it over the poster, fits the stage like `cover` and keeps the SVG overlay aligned. `src/components/art/hero-overlay.tsx` holds the moving SVG pieces (`.hero-page`, `.hero-plane`, `.hero-birds`, `.hero-flutter`, `.hero-puff-eyes`) on top of the canvas.
 - `src/components/art/scenes.tsx` — all hand-built SVG illustrations (hero vista, reading hill, study desk, journey road, studio, dusk pond, forest). Shared helpers: `Cloud` (towering summer cumulus), `SummerTree`, `MossPuff` (original hidden sprite, eyes blink via `.puff-eyes`), `Butterfly`. No bitmap art except `public/work/`. No film characters — sprites are original.
 - `src/components/scene-weather.tsx` — canvas 2D weather (`pollen` | `seeds` | `fireflies`), mounted in hero, work thumbnails, about, experience, contact. Pauses off-screen/hidden; returns early for `prefers-reduced-motion`.
-- Client components (need `"use client"`): `hero-art`, `scene-weather`, `selected-work`, `experience`, `contact`, `nav`, `work/*`; `art/scenes` is server-safe. Everything else is a server component.
+- Client components (need `"use client"`): `hero`, `hero-art` (server, imports client hero-paint), `scene-weather`, `selected-work`, `experience`, `contact`, `nav`, `work/*`; `art/scenes` and `art/paint/*` are browser-API-only but imported from client code. Everything else is a server component.
 
 ## Quirks
 

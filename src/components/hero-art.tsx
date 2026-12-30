@@ -1,81 +1,16 @@
-"use client";
-
-import { useEffect, useRef } from "react";
 import { HeroScene } from "@/components/art/scenes";
 import { HeroPaint } from "@/components/hero-paint";
 import { SceneWeather } from "@/components/scene-weather";
 
 /**
- * Full-bleed summer meadow with layered parallax: the pointer and page scroll
- * nudge the far, mid and near layers of the SVG painting at different speeds.
+ * Full-bleed summer hero: SVG poster underneath, lazily painted canvas on top.
+ * GSAP (in `Hero`) drives the entrance, pointer parallax, scroll pull-back and
+ * the overlay motion; the wash keeps the copy readable.
  */
 export function HeroArt() {
-  const wrapRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    const wrap = wrapRef.current;
-    if (!wrap) return;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-
-    let raf = 0;
-    let tx = 0;
-    let ty = 0;
-    let ts = 0;
-    let cx = 0;
-    let cy = 0;
-    let cs = 0;
-
-    const apply = () => {
-      wrap.style.setProperty("--hx", cx.toFixed(3));
-      wrap.style.setProperty("--hy", cy.toFixed(3));
-      wrap.style.setProperty("--hs", cs.toFixed(3));
-    };
-
-    const tick = () => {
-      raf = 0;
-      cx += (tx - cx) * 0.075;
-      cy += (ty - cy) * 0.075;
-      cs += (ts - cs) * 0.1;
-      apply();
-      if (
-        Math.abs(tx - cx) > 0.0005 ||
-        Math.abs(ty - cy) > 0.0005 ||
-        Math.abs(ts - cs) > 0.0005
-      ) {
-        raf = requestAnimationFrame(tick);
-      }
-    };
-
-    const request = () => {
-      if (!raf) raf = requestAnimationFrame(tick);
-    };
-
-    const onPointerMove = (event: PointerEvent) => {
-      if (event.pointerType === "touch") return;
-      tx = event.clientX / window.innerWidth - 0.5;
-      ty = event.clientY / window.innerHeight - 0.5;
-      request();
-    };
-
-    const onScroll = () => {
-      ts = Math.min(1, window.scrollY / Math.max(1, window.innerHeight));
-      request();
-    };
-
-    window.addEventListener("pointermove", onPointerMove, { passive: true });
-    window.addEventListener("scroll", onScroll, { passive: true });
-    onScroll();
-
-    return () => {
-      window.removeEventListener("pointermove", onPointerMove);
-      window.removeEventListener("scroll", onScroll);
-      if (raf) cancelAnimationFrame(raf);
-    };
-  }, []);
-
   return (
     <div aria-hidden className="absolute inset-0 -z-10 overflow-hidden bg-[#5ea3d6]">
-      <div ref={wrapRef} className="absolute -inset-5" style={{ transform: "scale(1.045)" }}>
+      <div className="hero-scene absolute -inset-5" style={{ transform: "scale(1.045)", willChange: "transform" }}>
         <HeroScene className="h-full w-full" />
         <HeroPaint />
       </div>

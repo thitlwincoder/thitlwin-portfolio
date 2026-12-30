@@ -203,34 +203,26 @@ a {
   animation: page-float 7.5s ease-in-out infinite;
 }
 
-/* ---------- Hero parallax layers ---------- */
+/* ---------- Hero (GSAP-driven) ---------- */
 
 .hero-layer {
   will-change: transform;
 }
 
-.hero-layer-far {
-  transform: translate3d(
-    calc(var(--hx, 0) * -22px),
-    calc(var(--hy, 0) * -12px + var(--hs, 0) * -20px),
-    0
-  );
+/* Initial states for GSAP; revealed immediately under reduced-motion / no-JS. */
+.hero-line {
+  display: block;
+  transform: translate3d(0, 112%, 0);
 }
 
-.hero-layer-mid {
-  transform: translate3d(
-    calc(var(--hx, 0) * -10px),
-    calc(var(--hy, 0) * -6px + var(--hs, 0) * -8px),
-    0
-  );
+.hero-fade {
+  opacity: 0;
+  transform: translateY(10px);
 }
 
-.hero-layer-near {
-  transform: translate3d(
-    calc(var(--hx, 0) * 16px),
-    calc(var(--hy, 0) * 9px + var(--hs, 0) * 16px),
-    0
-  );
+.hero-page {
+  transform-box: fill-box;
+  transform-origin: 50% 50%;
 }
 
 /* ---------- Painted scene grain ---------- */
@@ -412,9 +404,12 @@ a {
     animation: none !important;
   }
 
-  .hero-layer-far,
-  .hero-layer-mid,
-  .hero-layer-near {
+  .hero-line {
+    transform: none !important;
+  }
+
+  .hero-fade {
+    opacity: 1 !important;
     transform: none !important;
   }
 
