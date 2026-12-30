@@ -19,7 +19,7 @@ export function Hero() {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
     let pointerHandler: ((event: PointerEvent) => void) | undefined;
-    let alive = true;
+    let stopCrows: (() => void) | undefined;
 
     const ctx = gsap.context(() => {
       /* ---------- Entrance ---------- */
@@ -74,136 +74,338 @@ export function Hero() {
         });
       }
 
-      /* ---------- Crows: independent wanderers that perch in the camphor ---------- */
+      /* ---------- Crows: steering wanderers with presence cycles ---------- */
+      type Perch = [number, number];
       const perchSpots = CROW_PERCHES;
       const rand = (a: number, b: number) => a + Math.random() * (b - a);
       const clamp = (v: number, a: number, b: number) => Math.max(a, Math.min(b, v));
+      const RAD = Math.PI / 180;
 
-      gsap.utils.toArray<SVGGElement>(".hero-crow").forEach((crow, i) => {
+      type Agent = {
+        cfg: (typeof CROWS)[number];
+        el: SVGGElement;
+        body: SVGGElement | null;
+        wings: SVGGElement[];
+        folds: SVGGElement[];
+        x: number;
+        y: number;
+        heading: number;
+        speed: number;
+        turnVel: number;
+        bank: number;
+        mode: "active" | "leaving" | "entering" | "hidden";
+        timer: number;
+        targetX: number;
+        targetY: number;
+        wanderLeft: number;
+        perched: boolean;
+        perchLeft: number;
+        landing: Perch | null;
+        exitX: number;
+        exitY: number;
+        flapLeft: number;
+        glideLeft: number;
+        wingClock: number;
+        opacity: number;
+        bodyRot: number;
+        wingAlpha: number;
+        foldAlpha: number;
+      };
+
+      const agents: Agent[] = [];
+
+      const pickWanderTarget = (a: Agent) => {
+        for (let k = 0; k < 8; k++) {
+          const tx = rand(a.cfg.range.x0, a.cfg.range.x1);
+          const ty = rand(a.cfg.range.y0, a.cfg.range.y1);
+          if (Math.hypot(tx - a.x, ty - a.y) > 150) {
+            a.targetX = tx;
+            a.targetY = ty;
+            return;
+          }
+        }
+        a.targetX = rand(a.cfg.range.x0, a.cfg.range.x1);
+        a.targetY = rand(a.cfg.range.y0, a.cfg.range.y1);
+      };
+
+      const startLeaving = (a: Agent) => {
+        const toRight = a.x > (a.cfg.range.x0 + a.cfg.range.x1) / 2;
+        a.mode = "leaving";
+        a.exitX = toRight ? 1880 : -240;
+        a.exitY = clamp(a.y + rand(-120, 120), a.cfg.range.y0, a.cfg.range.y1);
+      };
+
+      const enterScene = (a: Agent) => {
+        const fromLeft = Math.random() < 0.5;
+        a.x = fromLeft ? -190 : 1790;
+        a.y = rand(a.cfg.range.y0 + 20, a.cfg.range.y1 - 20);
+        a.heading = fromLeft ? rand(-16, 16) : 180 + rand(-16, 16);
+        a.speed = a.cfg.speed * 1.05;
+        a.mode = "entering";
+        a.opacity = 0;
+        a.perched = false;
+        a.perchLeft = 0;
+        a.landing = null;
+        a.targetX = rand(a.cfg.range.x0 + 140, a.cfg.range.x1 - 140);
+        a.targetY = rand(a.cfg.range.y0 + 20, a.cfg.range.y1 - 20);
+        a.wanderLeft = rand(1.4, 2.6);
+        a.flapLeft = rand(0.8, 1.5);
+        a.glideLeft = 0;
+        a.wingClock = 0;
+      };
+
+      gsap.utils.toArray<SVGGElement>(".hero-crow").forEach((el, i) => {
         const cfg = CROWS[i];
         if (!cfg) return;
-        const body = crow.querySelector<SVGGElement>(".hero-crow-body");
-        const wings = Array.from(crow.querySelectorAll<SVGGElement>(".hero-bird-wing"));
-        const folds = Array.from(crow.querySelectorAll<SVGGElement>(".hero-crow-fold"));
-        const state = { x: cfg.x, y: cfg.y };
-        const flapTweens: ReturnType<typeof gsap.fromTo>[] = [];
-
-        const startFlap = () => {
-          if (flapTweens.length) return;
-          wings.forEach((wing, k) => {
-            flapTweens.push(
-              gsap.fromTo(
-                wing,
-                { rotation: -14 + k * 8 },
-                {
-                  rotation: 44 - k * 6,
-                  duration: cfg.flap + k * 0.04,
-                  repeat: -1,
-                  yoyo: true,
-                  ease: "sine.inOut",
-                  transformOrigin: "100% 100%",
-                },
-              ),
-            );
-          });
-          if (body) gsap.to(body, { rotation: 0, duration: 0.22, overwrite: "auto" });
+        const agent: Agent = {
+          cfg,
+          el,
+          body: el.querySelector<SVGGElement>(".hero-crow-body"),
+          wings: Array.from(el.querySelectorAll<SVGGElement>(".hero-bird-wing")),
+          folds: Array.from(el.querySelectorAll<SVGGElement>(".hero-crow-fold")),
+          x: cfg.x,
+          y: cfg.y,
+          heading: rand(0, 360),
+          speed: cfg.speed,
+          turnVel: 0,
+          bank: 0,
+          mode: cfg.present ? "active" : "hidden",
+          timer: cfg.present ? rand(10, 20) : cfg.delay,
+          targetX: cfg.x,
+          targetY: cfg.y,
+          wanderLeft: 0,
+          perched: cfg.perched,
+          perchLeft: cfg.perched ? rand(3, 8) : 0,
+          landing: null,
+          exitX: 0,
+          exitY: 0,
+          flapLeft: rand(0.8, 1.5),
+          glideLeft: 0,
+          wingClock: 0,
+          opacity: cfg.present ? cfg.opacity : 0,
+          bodyRot: cfg.perched ? -16 : 0,
+          wingAlpha: cfg.perched ? 0 : 1,
+          foldAlpha: cfg.perched ? 1 : 0,
         };
-        const stopFlap = () => {
-          while (flapTweens.length) flapTweens.pop()?.kill();
-        };
-        const setPose = (perched: boolean) => {
-          gsap.to(wings, { autoAlpha: perched ? 0 : 1, duration: 0.18, overwrite: "auto" });
-          gsap.to(folds, { autoAlpha: perched ? 1 : 0, duration: 0.18, overwrite: "auto" });
-          if (body) gsap.to(body, { rotation: perched ? -16 : 0, duration: 0.22, overwrite: "auto" });
-        };
-        const place = (px: number, py: number, rotation: number) => {
-          state.x = px;
-          state.y = py;
-          gsap.set(crow, { x: px - cfg.x, y: py - cfg.y, rotation });
-        };
-
-        const pickWaypoint = () => {
-          let tx = state.x;
-          let ty = state.y;
-          for (let tries = 0; tries < 8; tries++) {
-            tx = rand(cfg.range.x0, cfg.range.x1);
-            ty = rand(cfg.range.y0, cfg.range.y1);
-            if (Math.hypot(tx - state.x, ty - state.y) > 130) break;
-          }
-          return { x: tx, y: ty };
-        };
-
-        const takeOff = () => {
-          if (!alive) return;
-          stopFlap();
-          startFlap();
-          setPose(false);
-          doLeg(true);
-        };
-
-        const land = (spot: [number, number]) => {
-          if (!alive) return;
-          place(spot[0], spot[1], 0);
-          stopFlap();
-          setPose(true);
-          gsap.delayedCall(rand(4, 11), takeOff);
-        };
-
-        function doLeg(fresh: boolean) {
-          if (!alive) return;
-          const fromX = state.x;
-          const fromY = state.y;
-          const landNext = !fresh && Math.random() < 0.26;
-          let tx: number;
-          let ty: number;
-          if (landNext) {
-            const near = perchSpots.filter((p) => Math.hypot(p[0] - fromX, p[1] - fromY) < 950);
-            const pool = near.length ? near : perchSpots;
-            const spot = pool[Math.floor(Math.random() * pool.length)];
-            tx = spot[0];
-            ty = spot[1];
-          } else {
-            const w = pickWaypoint();
-            tx = w.x;
-            ty = w.y;
-          }
-          const dist = Math.hypot(tx - fromX, ty - fromY);
-          const dur = clamp(dist / cfg.speed, 0.9, 4.6);
-          const arc = landNext ? 0.25 : 1;
-          const midX = (fromX + tx) / 2 + rand(-85, 85) * arc;
-          const midY = (fromY + ty) / 2 + rand(-65, 65) * arc;
-          const proxy = { t: 0 };
-          gsap.to(proxy, {
-            t: 1,
-            duration: dur,
-            ease: "sine.inOut",
-            onUpdate: () => {
-              const t = proxy.t;
-              const u = 1 - t;
-              const px = u * u * fromX + 2 * u * t * midX + t * t * tx;
-              const py = u * u * fromY + 2 * u * t * midY + t * t * ty;
-              const dx = 2 * u * (midX - fromX) + 2 * t * (tx - midX);
-              const dy = 2 * u * (midY - fromY) + 2 * t * (ty - midY);
-              const rot = (Math.atan2(dy, dx) * 180) / Math.PI;
-              place(px, py, clamp(rot, -55, 55) * 0.75);
-            },
-            onComplete: () => {
-              if (landNext) land([tx, ty]);
-              else doLeg(false);
-            },
-          });
+        if (!cfg.present) {
+          agent.x = -400;
+          agent.y = -400;
+        } else if (!cfg.perched) {
+          pickWanderTarget(agent);
         }
-
-        if (cfg.perched) {
-          place(cfg.x, cfg.y, 0);
-          setPose(true);
-          gsap.delayedCall(rand(2.5, 9), takeOff);
-        } else {
-          setPose(false);
-          startFlap();
-          doLeg(true);
-        }
+        agents.push(agent);
       });
+
+      const steerToward = (
+        a: Agent,
+        gx: number,
+        gy: number,
+        dt: number,
+        speedScale: number,
+        landing: boolean,
+        allowLeave = false,
+      ) => {
+        const cfg = a.cfg;
+        let dx = gx - a.x;
+        let dy = gy - a.y;
+        const d = Math.hypot(dx, dy) || 1;
+        dx /= d;
+        dy /= d;
+        // keep a little room between birds (no flocking, just avoidance)
+        for (const o of agents) {
+          if (o === a || o.mode === "hidden") continue;
+          const ox = a.x - o.x;
+          const oy = a.y - o.y;
+          const od = Math.hypot(ox, oy);
+          if (od > 0.01 && od < 135) {
+            const w = (1 - od / 135) * 1.8;
+            dx += (ox / od) * w;
+            dy += (oy / od) * w;
+          }
+        }
+        // soft bounds so wanderers curve back instead of hitting a wall
+        if (!landing && !allowLeave) {
+          const pad = 70;
+          const r = cfg.range;
+          if (a.x < r.x0 + pad) dx += ((r.x0 + pad - a.x) / pad) * 1.6;
+          if (a.x > r.x1 - pad) dx -= ((a.x - (r.x1 - pad)) / pad) * 1.6;
+          if (a.y < r.y0 + pad) dy += ((r.y0 + pad - a.y) / pad) * 1.6;
+          if (a.y > r.y1 - pad) dy -= ((a.y - (r.y1 - pad)) / pad) * 1.6;
+        }
+        const desired = Math.atan2(dy, dx) / RAD;
+        let diff = ((desired - a.heading + 540) % 360) - 180;
+        const maxTurn = cfg.turn * 57.2958 * dt;
+        diff = clamp(diff, -maxTurn, maxTurn);
+        a.heading += diff;
+        const turnVel = diff / dt;
+        a.turnVel += (turnVel - a.turnVel) * Math.min(1, dt * 5);
+        a.bank = clamp((a.turnVel / (cfg.turn * 57.2958)) * 15, -15, 15);
+        const cruise = cfg.speed * speedScale;
+        a.speed += (cruise - a.speed) * Math.min(1, dt * 2.2);
+      };
+
+      const moveAgent = (a: Agent, dt: number) => {
+        a.x += Math.cos(a.heading * RAD) * a.speed * dt;
+        a.y += Math.sin(a.heading * RAD) * a.speed * dt;
+      };
+
+      let lastTick = performance.now();
+      const tickCrows = () => {
+        const now = performance.now();
+        const dt = Math.min(0.05, Math.max(0, (now - lastTick) / 1000));
+        lastTick = now;
+        if (dt <= 0) return;
+
+        for (const a of agents) {
+          const { cfg } = a;
+
+          if (a.mode === "hidden") {
+            a.timer -= dt;
+            if (a.timer <= 0) enterScene(a);
+            continue;
+          }
+
+          if (a.mode === "active") {
+            a.timer -= dt;
+            if (a.timer <= 0 && !a.landing) startLeaving(a);
+          }
+
+          if (a.perched) {
+            a.perchLeft -= dt;
+            if (a.perchLeft <= 0) {
+              if (a.mode === "leaving") {
+                const toRight = a.x > (cfg.range.x0 + cfg.range.x1) / 2;
+                a.exitX = toRight ? 1880 : -240;
+                a.exitY = clamp(a.y - 110 + rand(-40, 40), cfg.range.y0, cfg.range.y1);
+              }
+              a.perched = false;
+              a.landing = null;
+              a.flapLeft = rand(0.9, 1.4);
+              a.glideLeft = 0;
+              a.wingClock = 0;
+              a.speed = cfg.speed * 0.4;
+              a.wanderLeft = 0;
+            }
+            continue;
+          }
+
+          if (a.landing) {
+            const [tx, ty] = a.landing;
+            if (Math.hypot(tx - a.x, ty - a.y) < 8) {
+              a.x = tx;
+              a.y = ty;
+              a.perched = true;
+              a.landing = null;
+              a.perchLeft = rand(6, 14);
+              a.speed = 0;
+              a.bank = 0;
+              a.turnVel = 0;
+              continue;
+            }
+            steerToward(a, tx, ty, dt, 0.72, true);
+            moveAgent(a, dt);
+            continue;
+          }
+
+          // occasionally drop down to perch in the camphor
+          if (cfg.perch && a.mode === "active" && a.timer > 7 && Math.random() < dt * 0.028) {
+            const near = perchSpots.filter((p) => Math.hypot(p[0] - a.x, p[1] - a.y) < 780);
+            if (near.length) {
+              a.landing = near[Math.floor(Math.random() * near.length)];
+              continue;
+            }
+          }
+
+          if (a.mode === "leaving") {
+            const distExit = Math.hypot(a.exitX - a.x, a.exitY - a.y);
+            steerToward(a, a.exitX, a.exitY, dt, 1.05, true, true);
+            moveAgent(a, dt);
+            if (a.x < -180 || a.x > 1780 || distExit < 40) {
+              a.mode = "hidden";
+              a.timer = rand(12, 26);
+              a.opacity = 0;
+              a.x = -400;
+              a.y = -400;
+            }
+            continue;
+          }
+
+          // active wander
+          a.wanderLeft -= dt;
+          if (a.wanderLeft <= 0 || Math.hypot(a.targetX - a.x, a.targetY - a.y) < 50) {
+            pickWanderTarget(a);
+            a.wanderLeft = rand(1.4, 3.2);
+          }
+          steerToward(a, a.targetX, a.targetY, dt, 1, false);
+          moveAgent(a, dt);
+
+          if (a.mode === "entering" && a.x > cfg.range.x0 - 10 && a.x < cfg.range.x1 + 10) {
+            a.mode = "active";
+            a.timer = rand(10, 22);
+            a.wanderLeft = 0;
+          }
+        }
+
+        for (const a of agents) {
+          const { cfg } = a;
+          let targetOpacity = 0;
+          if (a.mode === "active") {
+            targetOpacity = cfg.opacity;
+          } else if (a.mode === "entering") {
+            const fromEdge = a.x < 800 ? a.x + 190 : 1810 - a.x;
+            targetOpacity = cfg.opacity * clamp(fromEdge / 160, 0, 1);
+          } else if (a.mode === "leaving") {
+            targetOpacity = cfg.opacity * clamp((Math.hypot(a.exitX - a.x, a.exitY - a.y) - 60) / 170, 0, 1);
+          }
+          a.opacity += (targetOpacity - a.opacity) * Math.min(1, dt * 6);
+
+          const wantPerched = a.perched;
+          a.foldAlpha += ((wantPerched ? 1 : 0) - a.foldAlpha) * Math.min(1, dt * 9);
+          a.wingAlpha += ((wantPerched ? 0 : 1) - a.wingAlpha) * Math.min(1, dt * 9);
+          a.bodyRot += ((wantPerched ? -16 : 0) - a.bodyRot) * Math.min(1, dt * 7);
+
+          let wingAngle = 8;
+          let farAngle = -4;
+          let bob = 0;
+          if (wantPerched) {
+            wingAngle = 58;
+            farAngle = 50;
+          } else if (a.mode !== "hidden") {
+            if (a.glideLeft > 0) {
+              a.glideLeft -= dt;
+              wingAngle = 8;
+              farAngle = -5;
+              if (a.glideLeft <= 0) a.flapLeft = rand(0.65, 1.4);
+            } else {
+              a.flapLeft -= dt;
+              a.wingClock += dt;
+              const phase = (a.wingClock / cfg.flap) * Math.PI * 2;
+              const p = 0.5 - 0.5 * Math.cos(phase);
+              wingAngle = -18 + 62 * p;
+              farAngle = wingAngle - 12;
+              bob = Math.sin(phase * 2) * 0.9;
+              if (a.flapLeft <= 0) {
+                a.glideLeft = rand(0.8, 2.0);
+                a.wingClock = 0;
+              }
+            }
+          }
+
+          gsap.set(a.el, {
+            x: a.x - cfg.x,
+            y: a.y - cfg.y,
+            rotation: wantPerched ? 0 : a.heading + a.bank,
+            autoAlpha: a.opacity,
+          });
+          if (a.body) gsap.set(a.body, { rotation: a.bodyRot, y: bob });
+          if (a.wings[0]) gsap.set(a.wings[0], { rotation: farAngle, autoAlpha: a.wingAlpha });
+          if (a.wings[1]) gsap.set(a.wings[1], { rotation: wingAngle, autoAlpha: a.wingAlpha });
+          if (a.folds.length) gsap.set(a.folds, { autoAlpha: a.foldAlpha });
+        }
+      };
+
+      gsap.ticker.add(tickCrows);
+      stopCrows = () => gsap.ticker.remove(tickCrows);
 
       gsap.utils.toArray<SVGGElement>(".hero-flutter").forEach((el, i) => {
         const dir = i % 2 === 0 ? 1 : -1;
@@ -239,7 +441,7 @@ export function Hero() {
     }, root);
 
     return () => {
-      alive = false;
+      stopCrows?.();
       if (pointerHandler) window.removeEventListener("pointermove", pointerHandler);
       ctx.revert();
     };
