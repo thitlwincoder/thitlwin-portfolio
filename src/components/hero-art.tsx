@@ -24,14 +24,14 @@ export function HeroArt() {
         className="absolute inset-0 z-[4] md:hidden"
         style={{
           background:
-            "linear-gradient(to top, rgba(13,26,20,0.92) 0%, rgba(13,26,20,0.74) 30%, rgba(13,26,20,0.42) 52%, rgba(13,26,20,0.12) 74%, rgba(13,26,20,0) 90%)",
+            "linear-gradient(to top, rgba(13,26,20,0.92) 0%, rgba(13,26,20,0.68) 30%, rgba(13,26,20,0.34) 52%, rgba(13,26,20,0.08) 74%, rgba(13,26,20,0) 90%)",
         }}
       />
       <div
         className="absolute inset-0 z-[4] hidden md:block"
         style={{
           background:
-            "radial-gradient(88% 100% at 0% 100%, rgba(13,26,20,0.94) 0%, rgba(13,26,20,0.86) 26%, rgba(13,26,20,0.62) 46%, rgba(13,26,20,0.22) 66%, rgba(13,26,20,0) 80%)",
+            "radial-gradient(54% 68% at 0% 100%, rgba(10,24,18,0.88) 0%, rgba(10,24,18,0.74) 34%, rgba(10,24,18,0.42) 60%, rgba(10,24,18,0.12) 80%, rgba(10,24,18,0) 92%)",
         }}
       />
     </div>

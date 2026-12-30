@@ -571,12 +571,12 @@ export function Hero() {
       <div className="shell relative pb-28 pt-28 text-[#f4f7f4] sm:pb-32">
         <p
           data-hero-eyebrow
-          className="hero-fade text-sm font-medium tracking-wide text-[#f4f7f4]"
+          className="hero-fade text-sm font-medium tracking-wide text-[#f4f7f4] [text-shadow:0_2px_22px_rgba(8,20,15,0.55),0_1px_3px_rgba(8,20,15,0.45)]"
         >
           {copy.hero.eyebrow}
         </p>
 
-        <h1 className="hero-title mt-4 text-[#f4f7f4]">
+        <h1 className="hero-title mt-4 text-[#f4f7f4] [text-shadow:0_2px_24px_rgba(8,20,15,0.55),0_1px_3px_rgba(8,20,15,0.45)]">
           {copy.hero.headline.map((line) => (
             <span key={line.text} className="rise-mask">
               <span data-hero-line className="hero-line">
@@ -597,7 +597,7 @@ export function Hero() {
           <a
             data-hero-cta
             href="#contact"
-            className="hero-fade inline-flex items-center border border-[#f4f7f4]/55 px-5 py-2.5 text-sm font-medium text-[#f4f7f4] transition-colors duration-300 hover:border-[#f4f7f4] hover:bg-[#f4f7f4]/10"
+            className="hero-fade inline-flex items-center border border-[#f4f7f4]/55 px-5 py-2.5 text-sm font-medium text-[#f4f7f4] [text-shadow:0_1px_12px_rgba(8,20,15,0.5)] transition-colors duration-300 hover:border-[#f4f7f4] hover:bg-[#f4f7f4]/10"
           >
             {copy.hero.ctaContact}
           </a>

@@ -349,14 +349,14 @@ function buildHillB(): Pt[] {
 }
 
 const HILL_FRONT: Pt[] = [
-  [-40, 802],
-  [170, 772],
-  [420, 766],
-  [680, 788],
-  [930, 822],
-  [1190, 846],
-  [1430, 848],
-  [1640, 822],
+  [-40, 784],
+  [170, 756],
+  [420, 750],
+  [680, 768],
+  [930, 796],
+  [1190, 818],
+  [1430, 820],
+  [1640, 796],
 ];
 
 function fillBelow(ctx: Ctx, pts: Pt[], gradient: CanvasGradient | string, bottom = 940) {
@@ -2006,7 +2006,7 @@ function paintRock(ctx: Ctx, rng: Rng, x: number, y: number, r: number) {
 
 function paintForeground(ctx: Ctx, rng: Rng) {
   const gF = ctx.createLinearGradient(0, 760, 0, 930);
-  gF.addColorStop(0, "#96c670");
+  gF.addColorStop(0, "#9eca73");
   gF.addColorStop(0.28, "#7fb267");
   gF.addColorStop(0.55, "#5b9963");
   gF.addColorStop(0.78, "#38776e");
@@ -2141,24 +2141,26 @@ function paintForeground(ctx: Ctx, rng: Rng) {
 
   /* ---------------- wildflower drifts on the meadow slope ---------------- */
   const drifts: [number, number, string, number][] = [
-    [180, 18, "#fffaf0", 7],
-    [255, 42, "#fffaf0", 5],
-    [430, 20, "#f8e28c", 6],
-    [505, 46, "#f8e28c", 5],
-    [650, 14, "#e8654f", 6],
-    [720, 42, "#e8654f", 5],
-    [880, 16, "#f4a58c", 7],
-    [955, 44, "#f4a58c", 5],
-    [1100, 12, "#fffaf0", 6],
-    [1170, 36, "#f8e28c", 5],
-    [1320, 16, "#e8654f", 5],
-    [1390, 40, "#f4a58c", 5],
-    [1490, 14, "#fffaf0", 6],
-    [600, 62, "#fffaf0", 6],
-    [1020, 64, "#f8e28c", 6],
-    [800, 58, "#fffaf0", 5],
-    [560, 30, "#f8e28c", 4],
-    [1240, 26, "#fffaf0", 5],
+    [180, 14, "#fffaf0", 8],
+    [255, 34, "#fffaf0", 6],
+    [430, 16, "#f8e28c", 7],
+    [505, 38, "#f8e28c", 6],
+    [650, 10, "#e8654f", 7],
+    [720, 34, "#e8654f", 6],
+    [880, 12, "#f4a58c", 8],
+    [955, 36, "#f4a58c", 6],
+    [1100, 10, "#fffaf0", 7],
+    [1170, 30, "#f8e28c", 6],
+    [1320, 12, "#e8654f", 6],
+    [1390, 34, "#f4a58c", 6],
+    [1490, 12, "#fffaf0", 7],
+    [600, 54, "#fffaf0", 7],
+    [1020, 54, "#f8e28c", 7],
+    [800, 48, "#fffaf0", 6],
+    [560, 24, "#f8e28c", 5],
+    [1240, 20, "#fffaf0", 6],
+    [350, 28, "#f4a58c", 5],
+    [1420, 50, "#fffaf0", 5],
 	];
   const flowerSpots: [number, number, number, string][] = [];
   for (const [px, off, color, n] of drifts) {
@@ -2166,7 +2168,7 @@ function paintForeground(ctx: Ctx, rng: Rng) {
       const fx = px + range(rng, -62, 62);
       const fy = Math.min(908, crestY(HILL_FRONT, fx) + off + range(rng, -12, 14));
       const depth = smooth(760, 900, fy);
-      const size = range(rng, 3.0, 4.8) * (0.75 + depth * 0.75);
+      const size = range(rng, 3.3, 5.2) * (0.78 + depth * 0.72);
       const c = rng() < 0.84 ? color : pick(rng, ["#fffaf0", "#f8e28c", "#f4a58c", "#e8654f"]);
       flowerSpots.push([fx, fy, size, c]);
     }
