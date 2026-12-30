@@ -10,10 +10,10 @@
   --color-peach: #e7a26e;
   --color-sun: #f2c879;
   --color-dusk: #1f2a44;
-  --font-display: var(--font-shippori), Georgia, "Times New Roman", serif;
-  --font-sans: var(--font-zen-maru), ui-sans-serif, system-ui, sans-serif;
-  --font-hand: var(--font-klee), "Klee One", cursive;
-  --font-mono: var(--font-klee), "Klee One", cursive;
+  --font-display: var(--font-lora), Georgia, "Times New Roman", serif;
+  --font-sans: var(--font-nunito), ui-sans-serif, system-ui, sans-serif;
+  --font-hand: var(--font-caveat), "Caveat", cursive;
+  --font-mono: var(--font-caveat), "Caveat", cursive;
 }
 
 :root {
@@ -92,10 +92,10 @@ a {
 
 .eyebrow {
   font-family: var(--font-hand);
-  font-size: 0.9375rem;
+  font-size: 1.0625rem;
   font-weight: 600;
   letter-spacing: 0.01em;
-  line-height: 1.45;
+  line-height: 1.35;
 }
 
 .font-hand {

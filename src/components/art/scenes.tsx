@@ -205,10 +205,9 @@ export function HeroScene({ className }: SceneProps) {
           <path d="M26 -8 C14 -14 4 -12 0 -6 L0 14 C6 8 16 6 26 10 Z" fill="#f3e9d2" />
           <path d="M0 -6 L0 14" stroke="#c9b999" strokeWidth="2" />
         </g>
-        <circle cx="0" cy="-64" r="17" fill="#f0c9a4" />
-        <path d="M-18 -66 C-20 -86 18 -88 19 -66 C12 -76 -10 -76 -18 -66 Z" fill="#33302b" />
-        <path d="M-18 -64 C-20 -58 -17 -54 -13 -52 L-14 -64 Z" fill="#33302b" />
-        <path d="M18 -64 C20 -58 17 -54 13 -52 L14 -64 Z" fill="#33302b" />
+        <rect x="-6" y="-54" width="12" height="12" rx="4" fill="#e7b58d" />
+        <circle cx="0" cy="-66" r="17" fill="#33302b" />
+        <path d="M-12 -79 C-6 -86 7 -86 13 -79" stroke="#4d483f" strokeWidth="3" fill="none" strokeLinecap="round" />
       </g>
 
       {/* Wildflowers and grass */}
@@ -693,8 +692,9 @@ export function ForestScene({ className }: SceneProps) {
         <path d="M-14 6 C-16 -22 -12 -44 0 -44 C12 -44 16 -22 14 6 Z" fill="#f8f1df" />
         <path d="M-14 6 L-18 46 L-4 46 L-2 10 Z" fill="#3c4d63" />
         <path d="M14 6 L18 46 L4 46 L2 10 Z" fill="#34445a" />
-        <circle cx="0" cy="-56" r="15" fill="#f0c9a4" />
-        <path d="M-16 -58 C-18 -78 18 -80 17 -58 C10 -68 -8 -68 -16 -58 Z" fill="#33302b" />
+        <rect x="-5" y="-46" width="10" height="10" rx="4" fill="#e7b58d" />
+        <circle cx="0" cy="-58" r="15" fill="#33302b" />
+        <path d="M-11 -69 C-5 -76 7 -76 12 -69" stroke="#4d483f" strokeWidth="2.6" fill="none" strokeLinecap="round" />
         <path d="M14 -30 C26 -44 34 -56 44 -66" stroke="#f8f1df" strokeWidth="9" strokeLinecap="round" fill="none" />
         <circle cx="45" cy="-67" r="5" fill="#f0c9a4" />
         <g transform="translate(50 -78) rotate(-14)">

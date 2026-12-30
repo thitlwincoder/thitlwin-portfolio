@@ -13,7 +13,7 @@ Plus About, Experience (from the resume), Toolkit and Contact.
 
 - Next.js 16 (App Router) + React 19 + TypeScript
 - Tailwind CSS v4 (design tokens in `src/app/globals.css`)
-- `next/font`: Shippori Mincho (headlines), Zen Maru Gothic (body), Klee One (handwritten labels)
+- `next/font`: Lora (headlines), Nunito (body), Caveat (handwritten labels)
 - Zero animation or 3D libraries. The four illustrations are hand-built inline SVG scenes (`src/components/art/scenes.tsx`); drifting leaves and fireflies are a small canvas 2D field (`src/components/wind-field.tsx`); pointer parallax, soft tilt and React `ViewTransition` provide the rest.
 
 ## Run it

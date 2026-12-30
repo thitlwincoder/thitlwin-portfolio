@@ -1,29 +1,26 @@
 import type { Metadata, Viewport } from "next";
-import { Klee_One, Shippori_Mincho, Zen_Maru_Gothic } from "next/font/google";
+import { Caveat, Lora, Nunito } from "next/font/google";
 import "./globals.css";
 import { Footer } from "@/components/footer";
 import { Grain } from "@/components/grain";
 import { Nav, SkipLink } from "@/components/nav";
 import { site } from "@/content/site";
 
-const shippori = Shippori_Mincho({
+const lora = Lora({
   subsets: ["latin"],
-  weight: ["500", "600", "700"],
-  variable: "--font-shippori",
+  variable: "--font-lora",
   display: "swap",
 });
 
-const zenMaru = Zen_Maru_Gothic({
+const nunito = Nunito({
   subsets: ["latin"],
-  weight: ["400", "500", "700"],
-  variable: "--font-zen-maru",
+  variable: "--font-nunito",
   display: "swap",
 });
 
-const klee = Klee_One({
+const caveat = Caveat({
   subsets: ["latin"],
-  weight: ["400", "600"],
-  variable: "--font-klee",
+  variable: "--font-caveat",
   display: "swap",
 });
 
@@ -74,7 +71,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html
       lang="en"
       data-scroll-behavior="smooth"
-      className={`${shippori.variable} ${zenMaru.variable} ${klee.variable}`}
+      className={`${lora.variable} ${nunito.variable} ${caveat.variable}`}
     >
       <body>
         <div id="top" />
