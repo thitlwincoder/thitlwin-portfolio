@@ -820,15 +820,15 @@ export function mountHeroScene(container: HTMLElement, opts: HeroSceneOptions = 
   /* ---------------- Camera framing ---------------- */
 
   type View = { px: number; py: number; pz: number; tx: number; ty: number; tz: number; fov: number };
-  let view: View = { px: 1.1, py: 4.7, pz: 15.8, tx: 1.7, ty: 1.9, tz: -9, fov: 34 };
+  let view: View = { px: 0.9, py: 5.2, pz: 15.8, tx: 1.6, ty: 1.0, tz: -9, fov: 40 };
 
   const setViewForAspect = (aspect: number) => {
     if (aspect < 0.8) {
-      view = { px: 5.2, py: 6.2, pz: 21.5, tx: 4.6, ty: 1.7, tz: -7, fov: 40 };
+      view = { px: 5.2, py: 6.0, pz: 22, tx: 4.8, ty: 0.2, tz: -8, fov: 50 };
     } else if (aspect < 1.25) {
-      view = { px: 2.0, py: 5.2, pz: 18.5, tx: 1.8, ty: 1.9, tz: -8, fov: 36 };
+      view = { px: 1.9, py: 5.6, pz: 18.5, tx: 2.0, ty: 0.8, tz: -8, fov: 42 };
     } else {
-      view = { px: 1.1, py: 4.7, pz: 15.8, tx: 1.7, ty: 1.9, tz: -9, fov: 34 };
+      view = { px: 0.9, py: 5.2, pz: 15.8, tx: 1.6, ty: 1.0, tz: -9, fov: 40 };
     }
   };
 

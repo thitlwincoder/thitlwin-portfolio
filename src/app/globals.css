@@ -76,6 +76,15 @@ a {
   letter-spacing: -0.02em;
 }
 
+/* Compact hero headline: leaves the diorama the stage. */
+.hero-title {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: clamp(1.8rem, 4.4vw, 4rem);
+  line-height: 1.08;
+  letter-spacing: -0.02em;
+}
+
 .display-section {
   font-size: clamp(2rem, 4.6vw, 4.2rem);
   line-height: 1.14;

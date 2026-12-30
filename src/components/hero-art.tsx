@@ -58,21 +58,22 @@ export function HeroArt() {
       <HeroThree />
 
       {/* Paper wash: keeps the headline readable while leaving the painting open on the right. */}
+      {/* Paper wash tucked into the bottom-left corner so the diorama stays open. */}
       <div
         className="absolute inset-0 hidden md:block"
         style={{
           background:
-            "linear-gradient(90deg, #f6efe0 0%, rgba(246,239,224,0.95) 26%, rgba(246,239,224,0.74) 42%, rgba(246,239,224,0.22) 58%, rgba(246,239,224,0) 70%)",
+            "radial-gradient(78% 88% at 0% 100%, #f6efe0 0%, rgba(246,239,224,0.95) 28%, rgba(246,239,224,0.68) 48%, rgba(246,239,224,0.16) 68%, rgba(246,239,224,0) 82%)",
         }}
       />
       <div
         className="absolute inset-0 md:hidden"
         style={{
           background:
-            "linear-gradient(0deg, #f6efe0 0%, rgba(246,239,224,0.94) 30%, rgba(246,239,224,0.6) 52%, rgba(246,239,224,0.1) 73%, rgba(246,239,224,0) 90%)",
+            "radial-gradient(165% 64% at 18% 100%, #f6efe0 0%, rgba(246,239,224,0.95) 40%, rgba(246,239,224,0.72) 60%, rgba(246,239,224,0.14) 82%, rgba(246,239,224,0) 94%)",
         }}
       />
-      <div className="absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-bg to-transparent" />
+      <div className="absolute inset-x-0 bottom-0 h-14 bg-gradient-to-t from-bg to-transparent" />
 
       <WindField mode="wind" className="absolute inset-0 h-full w-full" />
     </div>

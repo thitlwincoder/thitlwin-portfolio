@@ -12,18 +12,14 @@ export const copy = {
     contact: "Contact",
   },
   hero: {
-    eyebrow: "Thit Lwin Soe — Senior Flutter Developer, Myanmar",
+    eyebrow: "Thit Lwin Soe — Senior Flutter Developer",
     headline: [
       { text: "Software for the" },
       { text: "way we read, learn", accent: true },
       { text: "& remember." },
     ] as HeadlineLine[],
-    sub: "I'm Thit Lwin Soe, a senior Flutter developer in Myanmar. For five years I've shipped mobile, desktop and web apps for learning, music, food and restaurants — alongside offline-first reading apps and the on-device tools that hold them up.",
-    ctaWork: "See selected work",
+    ctaWork: "View work",
     ctaContact: "Get in touch",
-    status: "Open to senior Flutter roles",
-    location: "Myanmar",
-    scroll: "Scroll",
   },
   marquee: {
     items: [
