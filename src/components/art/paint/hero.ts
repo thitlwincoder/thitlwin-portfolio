@@ -159,135 +159,100 @@ function paintCloud(ctx: Ctx, cx: number, cy: number, s: number, seed: number) {
   const rng = mulberry(seed);
   type Puff = { x: number; y: number; r: number };
   const puffs: Puff[] = [];
-  const add = (x: number, y: number, r: number) => puffs.push({ x: cx + x * s, y: cy + y * s, r: r * s });
 
-  // stacked billows narrowing toward the top: a summer cumulonimbus tower
-  const rows: [number, number, number, number][] = [
-    [-30, 132, 46, 7],
-    [-94, 104, 45, 6],
-    [-156, 78, 42, 5],
-    [-214, 54, 37, 4],
-    [-266, 28, 30, 3],
-  ];
-  for (const [ry, hw, lr, n] of rows) {
-    for (let i = 0; i < n; i++) {
-      const t = n === 1 ? 0 : i / (n - 1) - 0.5;
-      add(t * 2 * hw + range(rng, -7, 7), ry + range(rng, -9, 9), lr * range(rng, 0.84, 1.12));
+  const add = (x: number, y: number, r: number) => puffs.push({ x: cx + x * s, y: cy + y * s, r: r * s });
+  add(-142, 26, 58);
+  add(-86, 2, 72);
+  add(-16, -18, 86);
+  add(56, 2, 78);
+  add(126, 20, 62);
+  add(170, 34, 44);
+  add(-52, -66, 68);
+  add(22, -84, 78);
+  add(90, -56, 64);
+  add(-14, -132, 56);
+  add(34, -156, 46);
+  add(-46, -152, 40);
+  add(82, -114, 42);
+
+  for (let i = 0; i < 7; i++) {
+    dab(ctx, cx + range(rng, -132, 142) * s, cy + range(rng, 72, 94) * s, range(rng, 54, 86) * s, "#8cafd0", 0.13, 1, rng() * 6, 1.9);
+  }
+
+  for (const p of puffs) {
+    dab(ctx, p.x + 9 * s, p.y + 18 * s, p.r * 0.98, pick(rng, ["#9db6d7", "#abc2de", "#b7c9e3"]), 0.9, 1, rng() * 6, range(rng, 1.0, 1.2));
+  }
+
+  const sorted = [...puffs].sort((a, b) => b.y - a.y);
+  for (const p of sorted) {
+    dab(ctx, p.x, p.y, p.r * 0.97, "#f3efe3", 0.98, 1, rng() * 6, range(rng, 1.02, 1.2));
+    for (let k = 0; k < 3; k++) {
+      dab(
+        ctx,
+        p.x + range(rng, -0.3, 0.3) * p.r,
+        p.y + range(rng, -0.34, 0.2) * p.r,
+        p.r * range(rng, 0.48, 0.72),
+        pick(rng, ["#f8f4e8", "#fbf7ec", "#fdfbf3"]),
+        range(rng, 0.62, 0.94),
+        1,
+        rng() * 6,
+        range(rng, 1.05, 1.28),
+      );
+    }
+    dab(ctx, p.x - 0.3 * p.r, p.y - 0.08 * p.r, p.r * 0.55, "#fbf0d9", 0.5, 0, 0, 1.15);
+    if (p.y > cy - 10 * s) {
+      dab(ctx, p.x + 0.26 * p.r, p.y + 0.32 * p.r, p.r * 0.56, "#c3d1e4", 0.58, 1, rng() * 6, 1.2);
     }
   }
-  // side turrets and the rounded crown
-  add(-range(rng, 104, 128), -70, 36);
-  add(range(rng, 106, 134), -56, 34);
-  add(-range(rng, 82, 96), -148, 30);
-  add(range(rng, 68, 86), -136, 28);
-  add(-range(rng, 14, 24), -290, 22);
-  add(range(rng, 16, 30), -274, 20);
-  // base skirt lobes
-  add(-88, 12, 44);
-  add(-12, 18, 48);
-  add(64, 14, 42);
-  add(128, 16, 34);
-  add(-138, 16, 30);
 
-  // cool shadowed base skirt
-  for (let i = 0; i < 8; i++) {
-    dab(
-      ctx,
-      cx + range(rng, -152, 152) * s,
-      cy + range(rng, 4, 30) * s,
-      range(rng, 42, 76) * s,
-      pick(rng, ["#8fa7c9", "#9cb1d1", "#a8bcd7"]),
-      0.92,
-      1,
-      rng() * 6,
-      range(rng, 1.3, 1.9),
-    );
+  for (let i = 0; i < 10; i++) {
+    dab(ctx, cx + range(rng, -128, 140) * s, cy + range(rng, 56, 68) * s, range(rng, 28, 46) * s, pick(rng, ["#b3c5dc", "#bfcfe4", "#ccd8e8"]), 0.72, 1, 0, 2.1);
   }
 
-  // bottom-to-top so upper billows overhang the lower ones
-  const sorted = [...puffs].sort((a, b) => b.y - a.y);
-
-  // cool blue-grey silhouette shifted down-right -> crisp painted rim
-  for (const p of sorted) {
-    dab(ctx, p.x + 5 * s, p.y + 9 * s, p.r * 0.99, pick(rng, ["#aebfd9", "#9db2d2", "#93a9cb"]), 0.96, 1, rng() * 6, 1.08);
-    dab(ctx, p.x + 9 * s, p.y + 15 * s, p.r * 0.86, pick(rng, ["#8fa7c9", "#849ec4", "#9ab0d0"]), 0.86, 1, rng() * 6, 1.12);
-  }
-
-  // crisp cream body with cool lower-right shading and a sunlit upper-left cap
-  for (const p of sorted) {
-    dab(ctx, p.x, p.y, p.r * 0.97, pick(rng, ["#f3f0e5", "#f5f2e8", "#f0eee4"]), 1, 1, rng() * 6, 1.06);
-    dab(
-      ctx,
-      p.x + 0.26 * p.r,
-      p.y + 0.3 * p.r,
-      p.r * 0.62,
-      pick(rng, ["#c3d0e3", "#b5c5dd", "#cfd9e8"]),
-      0.9,
-      1,
-      rng() * 6,
-      1.15,
-    );
-    dab(
-      ctx,
-      p.x - 0.22 * p.r,
-      p.y - 0.26 * p.r,
-      p.r * 0.55,
-      pick(rng, ["#fbf8ee", "#fffdf6", "#f8f3e4"]),
-      0.97,
-      1,
-      rng() * 6,
-      1.18,
-    );
-    dab(ctx, p.x - 0.34 * p.r, p.y - 0.34 * p.r, p.r * 0.34, "#ffffff", 0.92, 1, rng() * 6, 1.22);
-    // warm bounce on the sunward flank
-    dab(ctx, p.x - 0.4 * p.r, p.y + 0.02 * p.r, p.r * 0.32, "#f6e9cf", 0.42, 1, rng() * 6, 1.1);
-  }
-
-  // small crisp edge bumps catching light along the upper-left rims
   for (const p of puffs) {
-    if (p.y < cy - 24 * s && rng() < 0.55) {
-      for (let k = 0; k < 2; k++) {
-        const a = range(rng, -Math.PI * 1.0, -Math.PI * 0.35);
+    if (p.y < cy - 20 * s || rng() < 0.3) {
+      for (let k = 0; k < 4; k++) {
         dab(
           ctx,
-          p.x + Math.cos(a) * p.r * 0.8,
-          p.y + Math.sin(a) * p.r * 0.8,
-          range(rng, 7, 15) * s,
-          pick(rng, ["#ffffff", "#fffef8"]),
-          range(rng, 0.72, 0.95),
+          p.x - range(rng, 0.08, 0.38) * p.r,
+          p.y - range(rng, 0.12, 0.46) * p.r,
+          p.r * range(rng, 0.22, 0.4),
+          pick(rng, ["#ffffff", "#fffef9", "#fdfaf0"]),
+          range(rng, 0.34, 0.6),
           1,
           rng() * 6,
-          1.15,
+          range(rng, 1.0, 1.5),
         );
       }
     }
   }
 
-  // cool mist skirt along the base
-  for (let i = 0; i < 5; i++) {
+  for (let i = 0; i < 26; i++) {
+    const p = pick(rng, puffs);
+    const a = range(rng, -Math.PI * 0.95, -Math.PI * 0.1);
     dab(
       ctx,
-      cx + range(rng, -140, 150) * s,
-      cy + range(rng, 16, 34) * s,
-      range(rng, 40, 68) * s,
-      pick(rng, ["#b5c6de", "#c3d1e5"]),
-      0.55,
+      p.x + Math.cos(a) * p.r * 0.88,
+      p.y + Math.sin(a) * p.r * 0.82,
+      range(rng, 10, 24) * s,
+      pick(rng, ["#ffffff", "#fffdf6", "#f8f4e9"]),
+      range(rng, 0.55, 0.9),
       1,
       rng() * 6,
-      1.7,
+      range(rng, 1.0, 1.5),
     );
   }
 }
 
 export function paintHeroClouds(ctx: Ctx) {
   ctx.clearRect(0, 0, HERO_W, HERO_H);
-  // main towering cumulonimbus behind the station, smaller towers drifting apart
-  paintCloud(ctx, 930, 474, 1.08, 11);
-  paintCloud(ctx, 352, 392, 0.72, 15);
-  paintCloud(ctx, 634, 386, 0.5, 16);
-  paintCloud(ctx, 118, 402, 0.42, 13);
-  paintCloud(ctx, 1548, 368, 0.5, 17);
-  paintCloud(ctx, 1250, 330, 0.38, 12);
+  // leave gaps where the tree canopy and high horizon will sit
+  paintCloud(ctx, 1480, 300, 0.52, 17);
+  paintCloud(ctx, 980, 118, 0.4, 12);
+  paintCloud(ctx, 520, 250, 0.36, 13);
+  paintCloud(ctx, 250, 200, 0.58, 15);
+  paintCloud(ctx, 640, 150, 0.8, 16);
+  paintCloud(ctx, 1130, 208, 1.28, 11);
 }
 
 /* ------------------------------------------------------------------ */
