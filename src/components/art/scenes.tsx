@@ -127,257 +127,130 @@ function Butterfly({ x, y, s = 1, tone = "#f2d27a", delay = 0 }: { x: number; y:
 /*  Hero — Summer Hill (layered for pointer + scroll parallax)         */
 /* ------------------------------------------------------------------ */
 
-const heroFlowers: [number, number, string, number][] = [
-  [48, 828, "#fffaf0", 4.5], [120, 850, "#f6d879", 4], [196, 830, "#fffaf0", 4],
-  [282, 862, "#e8654f", 4], [366, 840, "#fffaf0", 4], [452, 868, "#f6d879", 4],
-  [548, 846, "#fffaf0", 4.5], [636, 876, "#e8654f", 4], [730, 856, "#fffaf0", 4],
-  [826, 880, "#f6d879", 4.5], [918, 864, "#e8654f", 4], [1010, 884, "#fffaf0", 4.5],
-  [1108, 872, "#fffaf0", 4], [1204, 890, "#f6d879", 4], [1300, 870, "#e8654f", 4.5],
-  [1398, 856, "#fffaf0", 4], [1492, 838, "#f6d879", 4], [1556, 822, "#fffaf0", 4],
-  [680, 896, "#fffaf0", 4], [1180, 842, "#fffaf0", 4], [430, 888, "#f6d879", 4],
-];
+const HERO_TRACK_D = "M-160 760 C20 730 300 712 640 694 C900 678 1160 664 1760 636";
 
-/** Hero painting: a towering summer cumulus, lush meadow, a reader in the shade. */
-export function HeroScene({ className }: SceneProps) {
+function HeroSceneBody() {
   return (
-    <svg
-      viewBox="0 0 1600 900"
-      preserveAspectRatio="xMaxYMid slice"
-      className={className}
-      aria-hidden="true"
-      focusable="false"
-    >
+    <>
       <defs>
-        <linearGradient id="hs-sky" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stopColor="#3c84c8" />
-          <stop offset="34%" stopColor="#79b4de" />
-          <stop offset="62%" stopColor="#c4e0ec" />
-          <stop offset="82%" stopColor="#f1ecd2" />
-          <stop offset="100%" stopColor="#f6deb0" />
+        <linearGradient id="hs2-sky" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor="#2f74b8" />
+          <stop offset="34%" stopColor="#6faddc" />
+          <stop offset="62%" stopColor="#b3d6e6" />
+          <stop offset="82%" stopColor="#e6ebda" />
+          <stop offset="100%" stopColor="#f4e2bd" />
         </linearGradient>
-        <radialGradient id="hs-sun" cx="0.5" cy="0.5" r="0.5">
-          <stop offset="0%" stopColor="#fff8e0" stopOpacity="1" />
-          <stop offset="38%" stopColor="#ffe9b5" stopOpacity="0.72" />
+        <radialGradient id="hs2-sun" cx="0.5" cy="0.5" r="0.5">
+          <stop offset="0%" stopColor="#fffbe8" stopOpacity="1" />
+          <stop offset="40%" stopColor="#ffe9b5" stopOpacity="0.7" />
           <stop offset="100%" stopColor="#ffe9b5" stopOpacity="0" />
         </radialGradient>
-        <linearGradient id="hs-far" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stopColor="#a9c6dd" />
-          <stop offset="100%" stopColor="#8bb4cb" />
+        <linearGradient id="hs2-hillA" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor="#b3d697" />
+          <stop offset="45%" stopColor="#78ad72" />
+          <stop offset="100%" stopColor="#4a8659" />
         </linearGradient>
-        <linearGradient id="hs-hill1" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stopColor="#a7cf8d" />
-          <stop offset="55%" stopColor="#7fb273" />
-          <stop offset="100%" stopColor="#5d9964" />
+        <linearGradient id="hs2-hillB" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor="#86b772" />
+          <stop offset="50%" stopColor="#55925e" />
+          <stop offset="100%" stopColor="#2f6547" />
         </linearGradient>
-        <linearGradient id="hs-hill2" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stopColor="#6daa6b" />
-          <stop offset="100%" stopColor="#3f7c52" />
-        </linearGradient>
-        <linearGradient id="hs-near" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stopColor="#4f8d57" />
-          <stop offset="100%" stopColor="#2c5f41" />
-        </linearGradient>
-        <linearGradient id="hs-beam" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0%" stopColor="#fff2c4" stopOpacity="0.5" />
-          <stop offset="100%" stopColor="#fff2c4" stopOpacity="0" />
+        <linearGradient id="hs2-front" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor="#5f9f5c" />
+          <stop offset="100%" stopColor="#1f4f3a" />
         </linearGradient>
       </defs>
 
-      {/* Static sky */}
-      <rect x="-30" y="-30" width="1660" height="960" fill="url(#hs-sky)" />
-      <circle cx="300" cy="250" r="330" fill="url(#hs-sun)" />
-      <circle cx="300" cy="230" r="44" fill="#fff8e4" opacity="0.95" />
-      <path d="M240 20 L600 0 L1240 900 L820 900 Z" fill="url(#hs-beam)" opacity="0.32" />
+      <rect x="-30" y="-30" width="1660" height="960" fill="url(#hs2-sky)" />
+      <circle cx="300" cy="214" r="330" fill="url(#hs2-sun)" />
+      <circle cx="300" cy="214" r="40" fill="#fffbe9" opacity="0.95" />
 
-      {/* ---------- Far layer: clouds, birds, mountains ---------- */}
-      <g className="hero-layer hero-layer-far">
-        <g className="art-drift">
-          <Cloud x={1230} y={190} s={1.55} o={0.98} />
-          <Cloud x={660} y={138} s={0.82} o={0.94} />
-          <Cloud x={980} y={92} s={0.48} o={0.86} />
-        </g>
-        <g className="art-drift" style={{ animationDuration: "34s", animationDirection: "alternate-reverse" }}>
-          <Cloud x={330} y={215} s={0.68} o={0.92} />
-          <Cloud x={1540} y={290} s={0.62} o={0.9} />
-          <Cloud x={560} y={300} s={0.34} o={0.72} />
-        </g>
+      {/* clouds */}
+      <Cloud x={1130} y={208} s={1.28} o={0.95} />
+      <Cloud x={1480} y={300} s={0.52} o={0.9} />
+      <Cloud x={640} y={150} s={0.8} o={0.92} />
+      <Cloud x={250} y={200} s={0.58} o={0.9} />
+      <Cloud x={980} y={118} s={0.4} o={0.85} />
+      <Cloud x={520} y={250} s={0.36} o={0.8} />
 
-        <g stroke="#48657a" strokeWidth="3.2" fill="none" strokeLinecap="round" opacity="0.55">
-          <path d="M820 176 q10 -10 20 0 q10 -10 20 0" />
-          <path d="M902 132 q8 -8 16 0 q8 -8 16 0" />
-          <path d="M970 186 q7 -7 14 0 q7 -7 14 0" />
-        </g>
+      {/* horizon hills and forest line */}
+      <path d="M-30 520 L120 474 L260 498 L420 452 L560 486 L720 466 L880 492 L1060 456 L1220 480 L1390 450 L1630 486 L1630 600 L-30 600 Z" fill="#9db9d8" opacity="0.85" />
+      <path d="M-30 556 L110 512 L260 530 L420 498 L590 526 L770 506 L940 532 L1120 504 L1300 522 L1480 502 L1630 520 L1630 620 L-30 620 Z" fill="#88abc4" opacity="0.9" />
+      <path d="M-30 566 Q200 548 420 572 Q640 590 860 566 Q1080 546 1280 570 Q1460 586 1630 558 L1630 640 L-30 640 Z" fill="#568a81" />
 
-        <path
-          d="M-40 520 C100 452 230 470 360 492 C500 516 620 446 780 456 C930 466 1040 424 1190 448 C1330 470 1460 466 1640 448 L1640 620 L-40 620 Z"
-          fill="url(#hs-far)"
-          opacity="0.82"
-        />
-        {/* distant forest line */}
-        <path
-          d="M-40 560 C120 520 260 536 400 546 C540 556 660 520 800 528 C940 536 1080 510 1230 522 C1370 534 1500 528 1640 512 L1640 650 L-40 650 Z"
-          fill="#7ca993"
-          opacity="0.85"
-        />
+      {/* hills */}
+      <path d="M-40 632 Q140 552 350 562 Q560 582 770 612 Q960 604 1120 580 L1120 940 L-40 940 Z" fill="url(#hs2-hillA)" />
+      <path d="M440 940 L520 712 Q850 680 1260 658 Q1460 646 1700 636 L1700 940 Z" fill="url(#hs2-hillB)" />
+      <SummerTree x={1400} y={616} s={1.38} id="hs2-tree" />
+
+      {/* empty station (local coords shifted +280) */}
+      <g transform="translate(420 0)">
+        <path d="M534 663 L968 635 L968 665 L534 693 Z" fill="#d6c3a1" />
+        <path d="M534 663 L968 635" stroke="#fff2d4" strokeWidth="2.5" fill="none" opacity="0.8" />
+        <rect x="626" y="584" width="148" height="74" fill="#4d392a" />
+        <rect x="634" y="590" width="132" height="64" fill="#5f4832" />
+        <circle cx="700" cy="617" r="10" fill="#ffd58a" opacity="0.75" />
+        <path d="M600 584 L700 548 L802 584 L796 592 L700 560 L606 592 Z" fill="#46555c" />
+        <path d="M606 583 L700 549 L796 583" stroke="#a9bcc3" strokeWidth="2" fill="none" opacity="0.6" />
+        <rect x="806" y="622" width="68" height="5" fill="#8d6746" />
+        <rect x="806" y="613" width="68" height="4" fill="#9b7450" />
+        <rect x="806" y="604" width="68" height="4" fill="#9b7450" />
+        <rect x="808" y="605" width="4" height="24" fill="#6d5138" />
+        <rect x="868" y="605" width="4" height="24" fill="#6d5138" />
+        <rect x="886" y="592" width="70" height="24" fill="#f4e9cf" stroke="#6d5138" strokeWidth="2.4" />
+        <circle cx="921" cy="604" r="7" fill="#3f7c52" />
+        <rect x="562" y="640" width="14" height="20" fill="#f7d48a" stroke="#4f4438" strokeWidth="2" />
+        <rect x="566" y="556" width="4" height="88" fill="#4f4438" />
       </g>
 
-      {/* ---------- Mid layer: hills, tree, reader, floating pages ---------- */}
-      <g className="hero-layer hero-layer-mid">
-        <path
-          d="M-40 590 C140 548 320 560 500 586 C680 612 840 600 1020 578 C1200 556 1400 562 1640 540 L1640 760 L-40 760 Z"
-          fill="url(#hs-hill1)"
-        />
-        {/* sunlit ridge line */}
-        <path
-          d="M-40 592 C140 550 320 562 500 588 C680 614 840 602 1020 580"
-          stroke="#c3de9c"
-          strokeWidth="4"
-          strokeLinecap="round"
-          fill="none"
-          opacity="0.55"
-        />
+      {/* railway */}
+      <path d={HERO_TRACK_D} stroke="#c6b396" strokeWidth="20" fill="none" strokeLinecap="round" />
+      <path d={HERO_TRACK_D} stroke="#d9c8a8" strokeWidth="14" fill="none" strokeLinecap="round" />
+      <path d={HERO_TRACK_D} stroke="#56504a" strokeWidth="2.4" fill="none" transform="translate(0 -6)" />
+      <path d={HERO_TRACK_D} stroke="#56504a" strokeWidth="2.4" fill="none" transform="translate(0 6)" />
 
-        {/* smaller trees on the far hill */}
-        <g transform="translate(560 600) scale(0.5)">
-          <ellipse cx="0" cy="4" rx="90" ry="14" fill="#1c3d2a" opacity="0.3" />
-          <rect x="-9" y="-108" width="18" height="112" rx="6" fill="#5d4532" />
-          <ellipse cx="-58" cy="-122" rx="64" ry="52" fill="#3a7350" />
-          <ellipse cx="54" cy="-126" rx="66" ry="54" fill="#468358" />
-          <ellipse cx="0" cy="-160" rx="86" ry="66" fill="#55945f" />
-          <ellipse cx="-32" cy="-182" rx="48" ry="32" fill="#8dbc7b" opacity="0.9" />
+      {/* foreground meadow */}
+      <path d="M-40 802 Q170 766 420 766 Q680 780 930 822 Q1190 850 1430 848 Q1540 840 1640 822 L1640 940 L-40 940 Z" fill="url(#hs2-front)" />
+      <path d="M-40 802 Q170 766 420 766 Q680 780 930 822 Q1190 850 1430 848 Q1540 840 1640 822" stroke="#c6de96" strokeWidth="4" fill="none" opacity="0.45" />
+      {(
+        [
+          [300, 856, "#f8e28c"], [470, 842, "#e8654f"], [640, 870, "#fffaf0"], [790, 850, "#f4a58c"],
+          [960, 872, "#fffaf0"], [1110, 852, "#e8654f"], [1250, 878, "#f8e28c"], [1390, 858, "#fffaf0"], [1510, 838, "#fffaf0"],
+        ] as [number, number, string][]
+      ).map(([x, y, c], i) => (
+        <g key={i}>
+          <path d={`M${x} ${y + 12} q2 -12 0 -20`} stroke="#2f6647" strokeWidth="2" fill="none" opacity="0.8" />
+          <circle cx={x} cy={y} r="6" fill={c} />
+          <circle cx={x} cy={y} r="2.2" fill={c === "#e8654f" ? "#3d2a22" : "#f2c24e"} />
         </g>
-        <g transform="translate(706 618) scale(0.36)">
-          <rect x="-9" y="-108" width="18" height="112" rx="6" fill="#5d4532" />
-          <ellipse cx="-58" cy="-122" rx="64" ry="52" fill="#3a7350" />
-          <ellipse cx="54" cy="-126" rx="66" ry="54" fill="#468358" />
-          <ellipse cx="0" cy="-160" rx="86" ry="66" fill="#5a9963" />
-          <ellipse cx="-28" cy="-182" rx="44" ry="30" fill="#8dbc7b" opacity="0.9" />
-        </g>
+      ))}
+    </>
+  );
+}
 
-        {/* right hill with the big tree */}
-        <path
-          d="M520 900 C600 762 800 668 1060 652 C1260 640 1470 654 1640 686 L1640 900 Z"
-          fill="url(#hs-hill2)"
-        />
-        <path
-          d="M580 790 C740 700 920 668 1090 660 C1270 652 1450 664 1620 690"
-          stroke="#bcdc96"
-          strokeWidth="5"
-          strokeLinecap="round"
-          fill="none"
-          opacity="0.45"
-        />
-        {/* cloud shadow drifting across the hillside */}
-        <ellipse className="art-cloud-shadow" cx="960" cy="740" rx="230" ry="40" fill="#173d29" opacity="0.14" />
-
-        <SummerTree x={1335} y={672} s={1.42} id="hs-tree" />
-
-        {/* the reader in the shade */}
-        <g transform="translate(1128 690) scale(1.24)">
-          <ellipse cx="6" cy="8" rx="50" ry="10" fill="#1d3d2a" opacity="0.42" />
-          <path d="M-32 2 C-22 -13 22 -13 36 2 C26 11 -22 11 -32 2 Z" fill="#384b62" />
-          <path d="M-27 2 C-31 -32 -19 -54 0 -54 C19 -54 31 -32 27 2 Z" fill="#fbf6e8" />
-          <path d="M-25 -35 C-37 -27 -39 -12 -31 -4" stroke="#fbf6e8" strokeWidth="11" strokeLinecap="round" fill="none" />
-          <path d="M25 -35 C37 -27 39 -12 31 -4" stroke="#fbf6e8" strokeWidth="11" strokeLinecap="round" fill="none" />
-          <g transform="translate(0 -25)">
-            <path d="M-27 -8 C-14 -14 -4 -12 0 -6 L0 14 C-6 8 -16 6 -27 10 Z" fill="#fffaf0" />
-            <path d="M27 -8 C14 -14 4 -12 0 -6 L0 14 C6 8 16 6 27 10 Z" fill="#f3e9d2" />
-            <path d="M0 -6 L0 14" stroke="#c9b999" strokeWidth="2" />
-          </g>
-          <rect x="-6" y="-56" width="12" height="12" rx="4" fill="#e7b58d" />
-          <circle cx="0" cy="-68" r="17" fill="#33302b" />
-          <path d="M-12 -81 C-6 -88 7 -88 13 -81" stroke="#4d483f" strokeWidth="3" fill="none" strokeLinecap="round" />
-        </g>
-
-        {/* floating pages turning into birds */}
-        {(
-          [
-            [1052, 592, -16, 1.0],
-            [982, 526, -28, 0.92],
-            [892, 446, -8, 0.84],
-            [782, 372, -30, 0.76],
-            [664, 292, 8, 0.68],
-            [566, 214, -18, 0.58],
-          ] as [number, number, number, number][]
-        ).map(([x, y, r, s], i) => (
-          <g key={i} transform={`translate(${x} ${y}) rotate(${r}) scale(${s})`}>
-            <g className="art-page" style={{ animationDelay: `${i * 0.8}s`, animationDuration: `${7.5 + i * 0.6}s` }}>
-              <rect x="-22" y="-28" width="44" height="56" rx="5" fill="#fdf8ea" stroke="#d8c9a8" strokeWidth="1.6" />
-              <path d="M-13 -14 H13 M-13 -4 H13 M-13 6 H8 M-13 16 H11" stroke="#b9a888" strokeWidth="2" strokeLinecap="round" />
-            </g>
-          </g>
-        ))}
-        <g transform="translate(806 316) rotate(-12)">
-          <path d="M0 0 L36 10 L8 24 Z" fill="#fffdf6" />
-          <path d="M8 24 L36 10 L16 36 Z" fill="#e8e2d0" />
-        </g>
-        <g transform="translate(904 250) rotate(-6) scale(0.8)">
-          <path d="M0 0 L36 10 L8 24 Z" fill="#fffdf6" />
-          <path d="M8 24 L36 10 L16 36 Z" fill="#e8e2d0" />
-        </g>
-      </g>
-
-      {/* ---------- Near layer: foreground meadow, flowers, sprites ---------- */}
-      <g className="hero-layer hero-layer-near">
-        <path
-          d="M-40 776 C220 736 480 754 760 792 C1000 824 1280 838 1640 782 L1640 940 L-40 940 Z"
-          fill="url(#hs-near)"
-        />
-        <path
-          d="M-40 778 C220 738 480 756 760 794 C1000 826 1280 840 1640 784"
-          stroke="#a9cf84"
-          strokeWidth="5"
-          strokeLinecap="round"
-          fill="none"
-          opacity="0.5"
-        />
-        <path d="M-40 862 C320 834 680 862 980 884 C1240 902 1460 894 1640 870 L1640 940 L-40 940 Z" fill="#275540" />
-
-        {/* grass tufts */}
-        <g stroke="#2b5d41" strokeWidth="3" strokeLinecap="round" fill="none" opacity="0.7">
-          {(
-            [
-              [90, 842], [260, 852], [400, 838], [590, 870], [760, 852], [930, 882],
-              [1100, 864], [1240, 884], [1400, 858], [1520, 842], [330, 880], [680, 900],
-            ] as [number, number][]
-          ).map(([x, y], i) => (
-            <path key={i} d={`M${x} ${y} q4 -22 10 -30 M${x + 18} ${y + 4} q-2 -18 -10 -28 M${x + 34} ${y + 2} q7 -18 16 -24`} />
-          ))}
-        </g>
-        {/* sunlit grass highlights */}
-        <g stroke="#9fca7d" strokeWidth="2.6" strokeLinecap="round" fill="none" opacity="0.75">
-          {(
-            [
-              [150, 830], [470, 844], [840, 858], [1170, 848], [1340, 842], [620, 878],
-            ] as [number, number][]
-          ).map(([x, y], i) => (
-            <path key={i} d={`M${x} ${y} q3 -18 8 -26 M${x + 14} ${y + 2} q-2 -14 -7 -22`} />
-          ))}
-        </g>
-
-        {/* wildflower meadow */}
-        {heroFlowers.map(([x, y, color, r], i) => (
-          <g key={i}>
-            <path d={`M${x} ${y + r + 2} q2 -11 0 -18`} stroke="#23553c" strokeWidth="2" strokeLinecap="round" fill="none" opacity="0.75" />
-            <circle cx={x} cy={y - 5} r={r} fill={color} />
-            <circle cx={x} cy={y - 5} r={r * 0.36} fill={color === "#fffaf0" ? "#f6d879" : color === "#f6d879" ? "#c9862e" : "#8c2f24"} />
-          </g>
-        ))}
-
-        {/* grass blades right under the tree where the reader sits */}
-        <g stroke="#2f6a48" strokeWidth="3" strokeLinecap="round" fill="none" opacity="0.8">
-          <path d="M1040 760 q4 -24 10 -34 M1058 764 q-2 -20 -9 -32 M1076 762 q7 -20 16 -26" />
-          <path d="M1420 742 q4 -22 10 -32 M1438 746 q-2 -18 -9 -30 M1456 744 q7 -18 16 -24" />
-        </g>
-
-        {/* the hidden moss puffs by the tree roots */}
-        <MossPuff x={1256} y={764} s={1.05} delay={0.6} />
-        <MossPuff x={1302} y={774} s={0.72} delay={2.2} />
-
-        <Butterfly x={936} y={708} s={1.05} tone="#f6d879" />
-        <Butterfly x={1010} y={642} s={0.8} tone="#fff4dc" delay={1.1} />
-      </g>
-    </svg>
+/** Poster/fallback for the painted hero: summer cloud tower over the empty station. */
+export function HeroScene({ className }: SceneProps) {
+  return (
+    <>
+      <svg
+        viewBox="0 0 1600 900"
+        preserveAspectRatio="xMaxYMid slice"
+        className={`hidden md:block ${className ?? ""}`}
+        aria-hidden="true"
+        focusable="false"
+      >
+        <HeroSceneBody />
+      </svg>
+      <svg
+        viewBox="960 0 420 900"
+        preserveAspectRatio="xMidYMid slice"
+        className={`md:hidden ${className ?? ""}`}
+        aria-hidden="true"
+        focusable="false"
+      >
+        <HeroSceneBody />
+      </svg>
+    </>
   );
 }
 

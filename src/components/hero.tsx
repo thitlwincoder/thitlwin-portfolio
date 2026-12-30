@@ -2,64 +2,11 @@
 
 import { useEffect, useRef } from "react";
 import gsap from "gsap";
-import { MotionPathPlugin } from "gsap/MotionPathPlugin";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { copy } from "@/content/copy";
 import { HeroArt } from "./hero-art";
 
-gsap.registerPlugin(ScrollTrigger, MotionPathPlugin);
-
-/** Curved flight paths for the pages lifting off the book (1600×900 space). */
-const PAGE_PATHS: { x: number; y: number }[][] = [
-  [
-    { x: 1052, y: 598 },
-    { x: 1020, y: 512 },
-    { x: 936, y: 420 },
-    { x: 800, y: 336 },
-    { x: 664, y: 256 },
-    { x: 540, y: 178 },
-  ],
-  [
-    { x: 1010, y: 570 },
-    { x: 950, y: 480 },
-    { x: 860, y: 392 },
-    { x: 724, y: 306 },
-    { x: 586, y: 228 },
-    { x: 462, y: 152 },
-  ],
-  [
-    { x: 968, y: 546 },
-    { x: 902, y: 458 },
-    { x: 806, y: 372 },
-    { x: 674, y: 288 },
-    { x: 540, y: 206 },
-    { x: 420, y: 130 },
-  ],
-  [
-    { x: 922, y: 520 },
-    { x: 852, y: 434 },
-    { x: 750, y: 350 },
-    { x: 622, y: 266 },
-    { x: 494, y: 186 },
-    { x: 382, y: 112 },
-  ],
-  [
-    { x: 876, y: 492 },
-    { x: 802, y: 406 },
-    { x: 700, y: 322 },
-    { x: 576, y: 242 },
-    { x: 452, y: 164 },
-    { x: 348, y: 92 },
-  ],
-  [
-    { x: 830, y: 464 },
-    { x: 754, y: 380 },
-    { x: 652, y: 298 },
-    { x: 532, y: 220 },
-    { x: 414, y: 146 },
-    { x: 316, y: 76 },
-  ],
-];
+gsap.registerPlugin(ScrollTrigger);
 
 /** Compact hero copy: an eyebrow, a three-line headline and two links. */
 export function Hero() {
@@ -125,59 +72,12 @@ export function Hero() {
         });
       }
 
-      /* ---------- Floating pages along curved paths ---------- */
-      gsap.utils.toArray<SVGGElement>(".hero-page").forEach((page, i) => {
-        const path = PAGE_PATHS[i % PAGE_PATHS.length];
-        const startScale = 1 - i * 0.07;
-        const duration = 8.6 + i * 0.55;
-        const tl = gsap.timeline({ repeat: -1, repeatDelay: 0.7 + i * 0.35, delay: 0.4 + i * 0.95 });
-        tl.set(page, {
-          x: path[0].x,
-          y: path[0].y,
-          rotation: -18 + i * 5,
-          scale: startScale,
-          autoAlpha: 0,
-          transformOrigin: "50% 50%",
-        })
-          .to(page, { autoAlpha: 1, duration: 0.45 }, 0)
-          .to(
-            page,
-            {
-              motionPath: { path, curviness: 1.35 },
-              duration,
-              ease: "sine.inOut",
-            },
-            0,
-          )
-          .fromTo(
-            page,
-            { rotation: -20 + i * 5, scale: startScale },
-            { rotation: 12 + i * 4, scale: startScale * 0.62, duration, ease: "none" },
-            0,
-          )
-          .to(page, { autoAlpha: 0, duration: 0.9 }, duration - 0.9);
-      });
-
-      /* ---------- Paper planes, birds, butterflies, moss puffs ---------- */
-      gsap.to(".hero-plane", {
-        x: "+=18",
-        y: "-=14",
-        rotation: "+=5",
-        duration: 5.5,
-        yoyo: true,
-        repeat: -1,
-        ease: "sine.inOut",
-        stagger: 0.8,
-      });
-
-      gsap.to(".hero-birds", {
-        x: 52,
-        y: -16,
-        duration: 13,
-        yoyo: true,
-        repeat: -1,
-        ease: "sine.inOut",
-      });
+      /* ---------- Birds, butterflies, moss puffs ---------- */
+      gsap.fromTo(
+        ".hero-birds",
+        { x: -36, y: 8 },
+        { x: 56, y: -12, duration: 18, yoyo: true, repeat: -1, ease: "sine.inOut" },
+      );
 
       gsap.utils.toArray<SVGGElement>(".hero-flutter").forEach((el, i) => {
         const dir = i % 2 === 0 ? 1 : -1;

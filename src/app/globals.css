@@ -220,11 +220,6 @@ a {
   transform: translateY(10px);
 }
 
-.hero-page {
-  transform-box: fill-box;
-  transform-origin: 50% 50%;
-}
-
 /* ---------- Painted scene grain ---------- */
 
 .art-grain {
