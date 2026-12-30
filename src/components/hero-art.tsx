@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import { HeroScene } from "@/components/art/scenes";
+import { HeroThree } from "@/components/hero-3d";
 import { WindField } from "@/components/wind-field";
 
 /** Hero painting with a soft pointer parallax, paper wash for legibility, and drifting leaves. */
@@ -53,19 +54,22 @@ export function HeroArt() {
         <HeroScene className="h-full w-full" />
       </div>
 
+      {/* Live 3D diorama fades in over the painted poster when it is ready. */}
+      <HeroThree />
+
       {/* Paper wash: keeps the headline readable while leaving the painting open on the right. */}
       <div
         className="absolute inset-0 hidden md:block"
         style={{
           background:
-            "linear-gradient(90deg, #f6efe0 0%, rgba(246,239,224,0.97) 30%, rgba(246,239,224,0.85) 46%, rgba(246,239,224,0.3) 64%, rgba(246,239,224,0) 78%)",
+            "linear-gradient(90deg, #f6efe0 0%, rgba(246,239,224,0.95) 26%, rgba(246,239,224,0.74) 42%, rgba(246,239,224,0.22) 58%, rgba(246,239,224,0) 70%)",
         }}
       />
       <div
         className="absolute inset-0 md:hidden"
         style={{
           background:
-            "linear-gradient(0deg, #f6efe0 0%, rgba(246,239,224,0.97) 38%, rgba(246,239,224,0.76) 58%, rgba(246,239,224,0.2) 78%, rgba(246,239,224,0) 94%)",
+            "linear-gradient(0deg, #f6efe0 0%, rgba(246,239,224,0.94) 30%, rgba(246,239,224,0.6) 52%, rgba(246,239,224,0.1) 73%, rgba(246,239,224,0) 90%)",
         }}
       />
       <div className="absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-bg to-transparent" />
