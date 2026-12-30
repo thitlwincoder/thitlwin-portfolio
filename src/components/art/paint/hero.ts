@@ -1847,26 +1847,84 @@ function paintTrack(ctx: Ctx, rng: Rng) {
     ctx.restore();
   }
 
-  // weeds and tiny wildflowers growing up from the foot of the embankment
-  for (let i = 0; i < 160; i++) {
-    const x = range(rng, -30, 1650);
-    const y = heroTrackY(x) + range(rng, 9.5, 13);
-    const blades = Math.round(range(rng, 2, 4));
-    for (let k = 0; k < blades; k++) {
-      blade(
-        ctx,
-        x + range(rng, -5, 5),
-        y + range(rng, -1, 2),
-        range(rng, 7, 17),
-        range(rng, -5, 8),
-        pick(rng, ["#4f8a57", "#639c60", "#3d7550", "#7fb271", "#2f6847"]),
-        range(rng, 1, 1.7),
-        range(rng, 0.7, 0.9),
-      );
+  /* ---------------- lush grass verge hugging the foot of the embankment ---------------- */
+  strokeLine(15, "rgba(22, 56, 42, 0.35)", 8, 1);
+  const vergeLight = ["#d3e78c", "#c2dd7f", "#aed274", "#9bc66c"];
+  const vergeMid = ["#7fb067", "#6da264", "#5c9563", "#4e8860"];
+  const vergeDark = ["#2f6d63", "#39796a", "#27635f", "#235a5c"];
+
+  // short grass creeping down the ballast face
+  for (let i = 0; i < 320; i++) {
+    const x = range(rng, -40, 1655);
+    const y = heroTrackY(x) + range(rng, 9.5, 16);
+    blade(
+      ctx,
+      x,
+      y,
+      range(rng, 4.5, 10),
+      range(rng, 0.4, 4.6),
+      pick(rng, ["#6da264", "#7fb067", "#5c9563", "#9bc66c", "#4e8860"]),
+      range(rng, 1.0, 1.8),
+      range(rng, 0.45, 0.8),
+    );
+  }
+
+  // tall fine grass from the foot of the bank, darker and wetter at the base
+  for (let i = 0; i < 820; i++) {
+    const x = range(rng, -40, 1655);
+    const d = rng();
+    const y = heroTrackY(x) + 12 + d * 15;
+    const swath = Math.sin(x * 0.021 + d * 2.6) * 0.5 + 0.5;
+    let color: string;
+    if (d < 0.34) {
+      color = swath > 0.62 ? pick(rng, vergeLight) : pick(rng, vergeMid);
+    } else if (d < 0.72) {
+      color = swath > 0.66 ? pick(rng, vergeLight) : swath < 0.28 ? pick(rng, vergeDark) : pick(rng, vergeMid);
+    } else {
+      color = swath > 0.6 ? pick(rng, vergeMid) : pick(rng, vergeDark);
     }
-    if (rng() < 0.18) {
-      dab(ctx, x, y - range(rng, 6, 13), range(rng, 1.7, 2.6), pick(rng, ["#fffaf0", "#f8e28c", "#f4a58c"]), 0.95, 0);
+    blade(
+      ctx,
+      x,
+      y,
+      range(rng, 8, 14) + d * 9,
+      range(rng, 0.8, 5.8),
+      color,
+      range(rng, 1.1, 2.0),
+      range(rng, 0.5, 0.88),
+    );
+  }
+
+  // fan-shaped clumps every so often, same language as the foreground meadow
+  for (let x = -28; x < 1640; x += 31) {
+    const jx = x + range(rng, -10, 10);
+    const y = heroTrackY(jx) + range(rng, 14, 22);
+    const len = range(rng, 13, 23);
+    const pal = rng() < 0.55 ? vergeLight.concat(vergeMid).slice(1, 5) : vergeMid.concat(vergeDark.slice(0, 2));
+    paintGrassTuft(ctx, rng, jx, y, len, Math.round(range(rng, 6, 10)), pal, rng() < 0.65);
+  }
+
+  // tiny wildflowers tucked into the verge
+  const vergeDrifts: [number, string, number][] = [
+    [130, "#fffaf0", 6],
+    [355, "#f8e28c", 6],
+    [545, "#fffaf0", 5],
+    [775, "#e8654f", 6],
+    [1055, "#fffaf0", 6],
+    [1280, "#f8e28c", 5],
+    [1495, "#f4a58c", 5],
+  ];
+  for (const [cx, color, n] of vergeDrifts) {
+    for (let k = 0; k < n; k++) {
+      const fx = cx + range(rng, -46, 46);
+      const fy = heroTrackY(fx) + range(rng, 11, 18);
+      paintFlower(ctx, rng, fx, fy, range(rng, 1.7, 2.6), rng() < 0.82 ? color : pick(rng, ["#fffaf0", "#f8e28c", "#f4a58c"]));
     }
+  }
+  for (let i = 0; i < 42; i++) {
+    const fx = range(rng, -20, 1640);
+    const fy = heroTrackY(fx) + range(rng, 10, 20);
+    dab(ctx, fx, fy, range(rng, 1.5, 2.4), pick(rng, ["#fffaf0", "#f8e28c", "#f4a58c", "#e8654f"]), 0.92, 0);
   }
 }
 
