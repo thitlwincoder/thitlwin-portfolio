@@ -46,12 +46,14 @@ export const metadata: Metadata = {
       "Five years of shipping Flutter apps for learning, music, food and restaurants — plus an offline-first ebook reader and a JLPT platform written in Myanmar.",
     url: "/",
     locale: "en_US",
+    images: [{ url: "/og.png", width: 1200, height: 630, alt: "Thit Lwin Soe — Software for the way we read, learn & remember" }],
   },
   twitter: {
     card: "summary_large_image",
     title: "Thit Lwin Soe — Senior Flutter Developer",
     description:
       "Five years of shipping Flutter apps for learning, music, food and restaurants — plus an offline-first ebook reader and a JLPT platform written in Myanmar.",
+    images: ["/og.png"],
   },
 };
 
