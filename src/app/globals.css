@@ -273,6 +273,75 @@ a {
   animation: sway 7s ease-in-out infinite alternate;
 }
 
+.art-sway-soft {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: sway 5.5s ease-in-out infinite alternate;
+}
+
+.art-glow {
+  animation: glow-pulse 4s ease-in-out infinite;
+}
+
+.art-steam {
+  opacity: 0.55;
+  animation: steam-rise 3.8s ease-out infinite;
+}
+
+.art-page {
+  opacity: 0.92;
+  animation: page-float 7.5s ease-in-out infinite;
+}
+
+.postcard-enter {
+  animation: fade-up-soft 0.42s var(--ease-out) both;
+}
+
+@keyframes fade-up-soft {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 10px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes glow-pulse {
+  0%,
+  100% {
+    opacity: 0.72;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+@keyframes steam-rise {
+  0% {
+    transform: translate3d(0, 6px, 0) scale(0.85);
+    opacity: 0;
+  }
+  25% {
+    opacity: 0.65;
+  }
+  100% {
+    transform: translate3d(6px, -30px, 0) scale(1.35);
+    opacity: 0;
+  }
+}
+
+@keyframes page-float {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) rotate(-5deg);
+  }
+  50% {
+    transform: translate3d(12px, -16px, 0) rotate(6deg);
+  }
+}
+
 @keyframes reveal-up {
   from {
     opacity: 0;
@@ -363,7 +432,12 @@ a {
 
   .marquee-track,
   .art-drift,
-  .art-sway {
+  .art-sway,
+  .art-sway-soft,
+  .art-glow,
+  .art-steam,
+  .art-page,
+  .postcard-enter {
     animation: none !important;
   }
 
