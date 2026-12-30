@@ -136,8 +136,8 @@ export const copy = {
   },
   notFound: {
     kicker: "404 — Page not found",
-    heading: "This page is still a blank leaf.",
-    body: "The page you were looking for has moved, or never existed at all.",
+    heading: "This page wandered off the path.",
+    body: "The page you were looking for has moved, or never existed at all. Let’s head back to the trail.",
     cta: "Back to the work",
   },
 } as const;

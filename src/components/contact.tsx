@@ -1,6 +1,8 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { DuskScene } from "@/components/art/scenes";
+import { WindField } from "@/components/wind-field";
 import { copy } from "@/content/copy";
 import { site } from "@/content/site";
 
@@ -35,61 +37,71 @@ export function Contact() {
         : copy.contact.copyEmail;
 
   return (
-    <section id="contact" className="relative scroll-mt-24 overflow-hidden py-24 sm:py-36">
-      <div
-        aria-hidden
-        className="pointer-events-none absolute inset-0 bg-[radial-gradient(60%_65%_at_50%_105%,rgba(255,77,28,0.16),transparent_70%)]"
-      />
-      <div className="shell relative">
-        <div className="reveal border-b pb-6">
-          <p className="eyebrow text-smoke">{copy.contact.kicker}</p>
-        </div>
+    <section id="contact" className="scroll-mt-24 py-20 pb-24 sm:py-28">
+      <div className="shell">
+        <div className="reveal relative isolate overflow-hidden rounded-[2.25rem] bg-dusk text-paper shadow-[0_44px_84px_-46px_rgba(31,42,68,0.75)] sm:rounded-[2.75rem]">
+          <div aria-hidden className="absolute inset-0 -z-10">
+            <DuskScene className="h-full w-full" />
+          </div>
+          <div
+            aria-hidden
+            className="absolute inset-0 -z-10"
+            style={{
+              background:
+                "linear-gradient(100deg, rgba(19,28,54,0.95) 0%, rgba(25,35,64,0.86) 42%, rgba(31,42,68,0.4) 76%, rgba(31,42,68,0.15) 100%)",
+            }}
+          />
+          <WindField mode="fireflies" className="absolute inset-0 -z-10 h-full w-full" />
 
-        <h2 className="display-section reveal mt-12 max-w-[18ch] text-balance">
-          {copy.contact.heading}
-        </h2>
-        <p className="reveal mt-7 max-w-xl text-[0.9375rem] leading-relaxed text-ink/70 sm:text-lg">
-          {copy.contact.sub}
-        </p>
+          <div className="relative px-6 py-12 sm:px-12 sm:py-16 lg:px-16 lg:py-20">
+            <p className="eyebrow text-[#f2d9a8]">{copy.contact.kicker}</p>
+            <h2 className="display-section mt-6 max-w-[18ch] text-balance text-paper">
+              {copy.contact.heading}
+            </h2>
+            <p className="mt-5 max-w-xl text-[0.9375rem] leading-relaxed text-paper/80 sm:text-lg">
+              {copy.contact.sub}
+            </p>
 
-        <div className="reveal mt-12 border-t pt-10">
-          <a
-            href={`mailto:${site.email}`}
-            className="group inline-flex max-w-full flex-wrap items-baseline gap-x-4 gap-y-1 break-words font-display text-[clamp(1.45rem,4.2vw,4rem)] font-medium leading-none tracking-[-0.035em] text-ink transition-colors duration-300 hover:text-accent"
-          >
-            {site.email}
-            <span
-              aria-hidden
-              className="text-[0.5em] transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-1"
-            >
-              ↗
-            </span>
-          </a>
+            <div className="mt-10 border-t border-paper/15 pt-9">
+              <a
+                href={`mailto:${site.email}`}
+                className="group inline-flex max-w-full flex-wrap items-baseline gap-x-4 gap-y-1 break-words font-display text-[clamp(1.35rem,4vw,3.5rem)] font-semibold leading-tight tracking-tight text-paper transition-colors duration-300 hover:text-[#f6cf8b]"
+              >
+                {site.email}
+                <span
+                  aria-hidden
+                  className="text-[0.6em] transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-1"
+                >
+                  ↗
+                </span>
+              </a>
 
-          <div className="mt-9 flex flex-wrap items-center gap-x-7 gap-y-4">
-            <button
-              type="button"
-              onClick={copyEmail}
-              className="eyebrow inline-flex items-center gap-2.5 border border-ink/25 px-5 py-3 text-ink transition-all duration-300 hover:border-accent hover:text-accent active:scale-[0.98]"
-            >
-              <span aria-hidden>{state === "copied" ? "✓" : "⧉"}</span>
-              <span aria-live="polite">{label}</span>
-            </button>
-            <a
-              href={site.github}
-              target="_blank"
-              rel="noreferrer"
-              className="hairline-link eyebrow inline-flex items-center gap-2 py-3 text-ink/75 transition-colors duration-300 hover:text-ink"
-            >
-              GitHub
-              <span aria-hidden>↗</span>
-            </a>
-            <a
-              href={`tel:${site.phone}`}
-              className="hairline-link eyebrow inline-flex items-center gap-2 py-3 text-ink/75 transition-colors duration-300 hover:text-ink"
-            >
-              {site.phoneDisplay}
-            </a>
+              <div className="mt-8 flex flex-wrap items-center gap-x-7 gap-y-4">
+                <button
+                  type="button"
+                  onClick={copyEmail}
+                  className="eyebrow inline-flex items-center gap-2.5 rounded-full border border-paper/30 bg-paper/10 px-5 py-3 text-paper backdrop-blur-sm transition-all duration-300 hover:border-[#f6cf8b] hover:text-[#f6cf8b] active:scale-[0.98]"
+                >
+                  <span aria-hidden>{state === "copied" ? "✓" : "⧉"}</span>
+                  <span aria-live="polite">{label}</span>
+                </button>
+                <a
+                  href={site.github}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="hairline-link eyebrow inline-flex items-center gap-2 py-3 text-paper/80 transition-colors duration-300 hover:text-paper"
+                >
+                  GitHub
+                  <span aria-hidden>↗</span>
+                </a>
+                <a
+                  href={`tel:${site.phone}`}
+                  className="hairline-link eyebrow inline-flex items-center gap-2 py-3 text-paper/80 transition-colors duration-300 hover:text-paper"
+                >
+                  {site.phoneDisplay}
+                </a>
+              </div>
+            </div>
           </div>
         </div>
       </div>

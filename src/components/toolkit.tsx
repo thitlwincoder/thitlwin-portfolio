@@ -1,11 +1,20 @@
 import { copy } from "@/content/copy";
 
+const pillTones = [
+  "border-[#c9d9bc] bg-[#e2ecd9]",
+  "border-[#c2d9e6] bg-[#dceaf3]",
+  "border-[#eccfb6] bg-[#f8e5d4]",
+  "border-[#e8ddb8] bg-[#f6efd6]",
+];
+
 export function Toolkit() {
+  const groups = copy.toolkit.groups;
+
   return (
-    <section id="toolkit" className="scroll-mt-24 py-24 sm:py-32">
+    <section id="toolkit" className="scroll-mt-24 py-20 sm:py-28">
       <div className="shell">
-        <div className="reveal flex items-end justify-between border-b pb-6">
-          <p className="eyebrow text-smoke">{copy.toolkit.kicker}</p>
+        <div className="reveal flex items-end justify-between border-b pb-5">
+          <p className="eyebrow text-accent">{copy.toolkit.kicker}</p>
         </div>
 
         <div className="mt-12 grid gap-12 lg:grid-cols-12 lg:gap-16">
@@ -13,21 +22,28 @@ export function Toolkit() {
             {copy.toolkit.heading}
           </h2>
 
-          <div className="reveal lg:col-span-7">
-            {copy.toolkit.groups.map((group, index) => (
+          <div className="reveal grid gap-5 sm:grid-cols-2 lg:col-span-7">
+            {groups.map((group, groupIndex) => (
               <div
                 key={group.name}
-                className="grid grid-cols-[6.5rem_1fr] items-start gap-4 border-b py-6 first:border-t sm:grid-cols-[11rem_1fr] sm:gap-8"
+                className={`relative rounded-[1.6rem] border border-ink/15 bg-paper p-5 shadow-[0_24px_46px_-36px_rgba(42,42,36,0.5)] sm:p-6 ${
+                  groupIndex % 2 === 0 ? "rotate-[0.35deg]" : "-rotate-[0.35deg]"
+                } ${groupIndex === groups.length - 1 && groups.length % 2 === 1 ? "sm:col-span-2" : ""}`}
               >
-                <div className="flex items-baseline gap-3">
-                  <span className="eyebrow text-accent">
-                    {String(index + 1).padStart(2, "0")}
+                <div className="flex items-baseline gap-2.5">
+                  <span className="font-hand text-sm text-accent">
+                    {String(groupIndex + 1).padStart(2, "0")}
                   </span>
-                  <span className="eyebrow text-ink/75">{group.name}</span>
+                  <h3 className="eyebrow text-ink/80">{group.name}</h3>
                 </div>
-                <ul className="flex flex-wrap gap-x-5 gap-y-2">
-                  {group.items.map((item) => (
-                    <li key={item} className="text-[0.9375rem] text-ink/85 sm:text-base">
+                <ul className="mt-4 flex flex-wrap gap-2">
+                  {group.items.map((item, itemIndex) => (
+                    <li
+                      key={item}
+                      className={`rounded-full border px-3.5 py-1.5 text-sm text-ink/85 ${
+                        pillTones[(groupIndex + itemIndex) % pillTones.length]
+                      }`}
+                    >
                       {item}
                     </li>
                   ))}
