@@ -24,7 +24,9 @@ const STEEL = "#a9a397";
 const BRASS = "#e6bf73";
 const BRASS_LIGHT = "#f6dda2";
 
-function wheel(ctx: Ctx, x: number, y: number, r: number) {
+/** One rolling wheel: spokes + counterweight rotate, rim light stays put. */
+function drawWheel(ctx: Ctx, x: number, y: number, r: number, roll: number) {
+  const angle = roll / r;
   ctx.fillStyle = WHEEL;
   ctx.beginPath();
   ctx.arc(x, y, r, 0, Math.PI * 2);
@@ -35,41 +37,128 @@ function wheel(ctx: Ctx, x: number, y: number, r: number) {
   ctx.beginPath();
   ctx.arc(x, y, r - ctx.lineWidth * 0.5 - 0.4, 0, Math.PI * 2);
   ctx.stroke();
-  // spokes on the larger wheels
-  if (r >= 12) {
-    ctx.save();
-    ctx.strokeStyle = "rgba(170, 158, 138, 0.5)";
-    ctx.lineWidth = 1;
-    for (let k = 0; k < 6; k++) {
-      const a = (k / 6) * Math.PI * 2 + 0.35;
-      ctx.beginPath();
-      ctx.moveTo(x + Math.cos(a) * r * 0.25, y + Math.sin(a) * r * 0.25);
-      ctx.lineTo(x + Math.cos(a) * (r - 2), y + Math.sin(a) * (r - 2));
-      ctx.stroke();
-    }
-    // counterweight
-    ctx.fillStyle = "rgba(20, 18, 16, 0.55)";
+
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.rotate(angle);
+  // counterweight crescent (rotates with the wheel)
+  ctx.fillStyle = "rgba(18, 16, 14, 0.6)";
+  ctx.beginPath();
+  ctx.arc(0, 0, r * 0.66, 0.35, 1.85);
+  ctx.arc(0, 0, r * 0.34, 1.85, 0.35, true);
+  ctx.closePath();
+  ctx.fill();
+  // spokes
+  const spokes = r >= 12 ? 5 : 4;
+  ctx.strokeStyle = "rgba(178, 166, 146, 0.62)";
+  ctx.lineWidth = Math.max(1, r * 0.07);
+  for (let k = 0; k < spokes; k++) {
+    const a = (k / spokes) * Math.PI * 2;
     ctx.beginPath();
-    ctx.arc(x, y, r * 0.58, 0.5, 1.75);
-    ctx.arc(x, y, r * 0.3, 1.75, 0.5, true);
-    ctx.closePath();
-    ctx.fill();
-    ctx.restore();
+    ctx.moveTo(Math.cos(a) * r * 0.24, Math.sin(a) * r * 0.24);
+    ctx.lineTo(Math.cos(a) * (r - 2.2), Math.sin(a) * (r - 2.2));
+    ctx.stroke();
   }
+  // brass crank boss on the larger wheels
+  if (r >= 12) {
+    ctx.fillStyle = "#a8905a";
+    ctx.beginPath();
+    ctx.arc(r * 0.34, 0, r * 0.16, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.restore();
+
+  // hub
   ctx.fillStyle = "#4a443d";
   ctx.beginPath();
-  ctx.arc(x, y, r * 0.46, 0, Math.PI * 2);
+  ctx.arc(x, y, r * 0.42, 0, Math.PI * 2);
   ctx.fill();
   ctx.fillStyle = STEEL;
   ctx.beginPath();
-  ctx.arc(x, y, Math.max(1.5, r * 0.2), 0, Math.PI * 2);
+  ctx.arc(x, y, Math.max(1.5, r * 0.19), 0, Math.PI * 2);
   ctx.fill();
-  // sunlit rim
+  // sunlit rim (does not rotate)
   ctx.strokeStyle = "rgba(244,231,203,0.55)";
   ctx.lineWidth = 1.5;
   ctx.beginPath();
   ctx.arc(x, y, r - 1.4, Math.PI * 1.05, Math.PI * 1.6);
   ctx.stroke();
+}
+
+/** Draws every wheel of the train in sprite-local coordinates, rolling by `roll` scene px. */
+function drawWheels(ctx: Ctx, roll: number) {
+  // coach wheels sit behind the body skirt, so clip their top edge
+  ctx.save();
+  ctx.beginPath();
+  ctx.rect(-30, 143.2, 330, 45);
+  ctx.clip();
+  for (const cx of [34, 110, 172, 248]) drawWheel(ctx, cx, 147.5, 10.5, roll);
+  ctx.restore();
+
+  // locomotive drivers and pony wheel (in front of the frame)
+  drawWheel(ctx, 348, 142, 16, roll);
+  drawWheel(ctx, 386, 142, 16, roll);
+  drawWheel(ctx, 428, 148, 10, roll);
+
+  // coupling rod + crank pins ride around the wheel centres
+  const a = roll / 16;
+  const crank = 5.4;
+  const p1x = 348 + Math.cos(a) * crank;
+  const p1y = 142 + Math.sin(a) * crank;
+  const p2x = 386 + Math.cos(a) * crank;
+  const p2y = 142 + Math.sin(a) * crank;
+  // main rod to the crosshead / cylinder
+  const hx = 419;
+  const hy = 135 + Math.sin(a) * 4;
+  ctx.save();
+  ctx.lineCap = "round";
+  ctx.strokeStyle = STEEL;
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.moveTo(p2x, p2y);
+  ctx.lineTo(hx, hy);
+  ctx.stroke();
+  ctx.strokeStyle = "rgba(255,255,255,0.35)";
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.moveTo(p2x, p2y - 0.8);
+  ctx.lineTo(hx, hy - 0.8);
+  ctx.stroke();
+  // coupling rod between the two drivers
+  ctx.strokeStyle = STEEL;
+  ctx.lineWidth = 4;
+  ctx.beginPath();
+  ctx.moveTo(p1x, p1y);
+  ctx.lineTo(p2x, p2y);
+  ctx.stroke();
+  ctx.strokeStyle = "rgba(255,255,255,0.4)";
+  ctx.lineWidth = 1.1;
+  ctx.beginPath();
+  ctx.moveTo(p1x, p1y - 1.2);
+  ctx.lineTo(p2x, p2y - 1.2);
+  ctx.stroke();
+  // crosshead block
+  ctx.fillStyle = "#2f4249";
+  ctx.beginPath();
+  ctx.roundRect(hx - 3, hy - 3.4, 9, 6.8, 2);
+  ctx.fill();
+  ctx.fillStyle = "rgba(190, 214, 220, 0.4)";
+  ctx.fillRect(hx - 1, hy - 2.4, 5, 1.2);
+  // crank pins
+  for (const [px, py] of [
+    [p1x, p1y],
+    [p2x, p2y],
+  ]) {
+    ctx.fillStyle = "#c2503a";
+    ctx.beginPath();
+    ctx.arc(px, py, 3, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = "#e0d9c9";
+    ctx.beginPath();
+    ctx.arc(px, py, 1.2, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.restore();
 }
 
 function coach(ctx: Ctx, x0: number, x1: number, rng: () => number, tail = false) {
@@ -78,8 +167,7 @@ function coach(ctx: Ctx, x0: number, x1: number, rng: () => number, tail = false
   ctx.fillStyle = "#24211f";
   ctx.fillRect(x0 + 10, 138, w - 20, 9);
   for (const cx of [x0 + 26, x0 + w - 26]) {
-    wheel(ctx, cx, 147.5, 10.5);
-    // axle box + leaf spring
+    // axle box + leaf spring (the wheels themselves are drawn per frame)
     ctx.fillStyle = "#3a342e";
     ctx.fillRect(cx - 5, 140, 10, 5);
     ctx.fillStyle = "#80776a";
@@ -524,45 +612,11 @@ export function paintTrain(ctx: Ctx) {
   ctx.fillRect(409, 52, 4, 42);
   curve(ctx, [[409.5, 56], [421, 53.5], [432.5, 56]], "rgba(220, 194, 140, 0.75)", 1.3, 0.7);
 
-  // wheels: two drivers and a pony wheel, with a connecting rod
-  for (const cx of [348, 386]) wheel(ctx, cx, 142, 16);
-  wheel(ctx, 428, 148, 10);
-  // brake blocks behind the drivers
+  // brake blocks behind the drivers (wheels + rods are drawn per frame)
   ctx.fillStyle = "#1e1a17";
   for (const bx of [329, 367, 405]) {
     ctx.beginPath();
     ctx.roundRect(bx, 133, 4, 16, 2);
-    ctx.fill();
-  }
-  ctx.strokeStyle = STEEL;
-  ctx.lineWidth = 4;
-  ctx.lineCap = "round";
-  ctx.beginPath();
-  ctx.moveTo(343, 147);
-  ctx.lineTo(391, 147);
-  ctx.stroke();
-  ctx.beginPath();
-  ctx.moveTo(391, 147);
-  ctx.lineTo(423, 152);
-  ctx.stroke();
-  ctx.strokeStyle = "rgba(255, 255, 255, 0.4)";
-  ctx.lineWidth = 1.1;
-  ctx.beginPath();
-  ctx.moveTo(345, 145.8);
-  ctx.lineTo(389, 145.8);
-  ctx.stroke();
-  for (const [px, py] of [
-    [343, 147],
-    [391, 147],
-    [423, 152],
-  ]) {
-    ctx.fillStyle = "#c2503a";
-    ctx.beginPath();
-    ctx.arc(px, py, 3, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.fillStyle = "#e0d9c9";
-    ctx.beginPath();
-    ctx.arc(px, py, 1.2, 0, Math.PI * 2);
     ctx.fill();
   }
 
@@ -657,11 +711,15 @@ export function drawTrain(
   y: number,
   angleDeg: number,
   alpha = 1,
+  roll = 0,
 ) {
   ctx.save();
   ctx.globalAlpha = alpha;
   ctx.translate(x, y);
   ctx.rotate((angleDeg * Math.PI) / 180);
   ctx.drawImage(sprite, -TRAIN_PIVOT.x, -TRAIN_PIVOT.y, TRAIN_W, TRAIN_H);
+  // rolling wheels, coupling rod and crank pins follow the distance travelled
+  ctx.translate(-TRAIN_PIVOT.x, -TRAIN_PIVOT.y);
+  drawWheels(ctx, roll);
   ctx.restore();
 }

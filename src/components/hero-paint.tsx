@@ -181,6 +181,8 @@ export function HeroPaint() {
           let lastX = 0;
           let lastT = 0;
           let burstLeft = 0;
+          let roll = 0;
+          let prevX = 0;
 
           const render = (p: number, dt: number) => {
             mctx.clearRect(0, MOTION_TOP, HERO_W, MOTION_H);
@@ -190,7 +192,11 @@ export function HeroPaint() {
             if (Math.abs(bx - lastX) > 400) {
               nextSpawnX = bx + 8;
               burstLeft = 0;
+              prevX = bx;
+              roll = 0;
             }
+            roll += Math.max(0, bx - prevX);
+            prevX = bx;
             lastX = bx;
             const fade = smooth(0.045, 0.1, p) * (1 - smooth(0.9, 0.955, p));
 
@@ -240,7 +246,7 @@ export function HeroPaint() {
             if (fade > 0.002) {
               const nowMs = performance.now();
               const bob = Math.sin(nowMs / 95) * 0.32 + Math.sin(nowMs / 53) * 0.16;
-              drawTrain(mctx, sprite, bx, by + bob, pt.angle, fade);
+              drawTrain(mctx, sprite, bx, by + bob, pt.angle, fade, roll);
             }
           };
 
