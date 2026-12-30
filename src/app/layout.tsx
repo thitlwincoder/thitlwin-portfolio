@@ -1,15 +1,9 @@
 import type { Metadata, Viewport } from "next";
-import {
-  Instrument_Serif,
-  Inter_Tight,
-  JetBrains_Mono,
-  Noto_Sans_Myanmar,
-} from "next/font/google";
+import { Instrument_Serif, Inter_Tight, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
 import { Footer } from "@/components/footer";
 import { Grain } from "@/components/grain";
 import { Nav, SkipLink } from "@/components/nav";
-import { LangProvider } from "@/lib/i18n";
 
 const instrument = Instrument_Serif({
   subsets: ["latin"],
@@ -28,12 +22,6 @@ const interTight = Inter_Tight({
 const jetbrains = JetBrains_Mono({
   subsets: ["latin"],
   variable: "--font-jetbrains",
-  display: "swap",
-});
-
-const notoMyanmar = Noto_Sans_Myanmar({
-  subsets: ["myanmar", "latin"],
-  variable: "--font-noto-myanmar",
   display: "swap",
 });
 
@@ -66,7 +54,6 @@ export const metadata: Metadata = {
       "An offline-first, Myanmar-first ebook reader and a JLPT learning platform written in Myanmar.",
     url: "/",
     locale: "en_US",
-    alternateLocale: "my_MM",
   },
   twitter: {
     card: "summary_large_image",
@@ -85,17 +72,15 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
-      className={`${instrument.variable} ${interTight.variable} ${jetbrains.variable} ${notoMyanmar.variable}`}
+      className={`${instrument.variable} ${interTight.variable} ${jetbrains.variable}`}
     >
       <body>
-        <LangProvider>
-          <div id="top" />
-          <SkipLink />
-          <Nav />
-          {children}
-          <Footer />
-          <Grain />
-        </LangProvider>
+        <div id="top" />
+        <SkipLink />
+        <Nav />
+        {children}
+        <Footer />
+        <Grain />
       </body>
     </html>
   );

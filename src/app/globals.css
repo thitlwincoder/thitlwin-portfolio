@@ -6,10 +6,8 @@
   --color-accent: #ff4d1c;
   --color-smoke: #9a948a;
   --font-display: var(--font-instrument), Georgia, "Times New Roman", serif;
-  --font-sans: var(--font-inter-tight), ui-sans-serif, system-ui, "Noto Sans Myanmar",
-    sans-serif;
+  --font-sans: var(--font-inter-tight), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-jetbrains), ui-monospace, "SFMono-Regular", Menlo, monospace;
-  --font-myanmar: var(--font-noto-myanmar), "Noto Sans Myanmar", "Padauk", sans-serif;
 }
 
 :root {
@@ -96,50 +94,6 @@ a {
   line-height: 1.5;
 }
 
-/* Burmese reads best in its own face, without tracked-out labels or tight leading. */
-html[lang="my"] body {
-  font-family: var(--font-myanmar);
-  line-height: 1.8;
-}
-
-html[lang="my"] .display-hero,
-html[lang="my"] .display-section,
-html[lang="my"] .display-project {
-  font-family: var(--font-myanmar);
-  font-weight: 700;
-  font-style: normal;
-  letter-spacing: 0;
-}
-
-html[lang="my"] .display-hero {
-  font-size: clamp(2rem, 6.2vw, 5.4rem);
-  line-height: 1.46;
-}
-
-html[lang="my"] .display-section {
-  font-size: clamp(1.65rem, 4.1vw, 3.7rem);
-  line-height: 1.5;
-}
-
-html[lang="my"] .display-project {
-  font-size: clamp(1.8rem, 4.8vw, 4.4rem);
-  line-height: 1.5;
-}
-
-html[lang="my"] .display-hero em,
-html[lang="my"] .display-section em,
-html[lang="my"] .display-project em {
-  font-style: normal;
-}
-
-html[lang="my"] .eyebrow {
-  font-family: var(--font-myanmar);
-  font-size: 0.8125rem;
-  font-weight: 600;
-  letter-spacing: 0;
-  text-transform: none;
-}
-
 /* ---------- Structure ---------- */
 
 .shell {
@@ -217,18 +171,6 @@ html[lang="my"] .eyebrow {
   display: block;
   transform: translate3d(0, 112%, 0);
   animation: rise 1.1s var(--ease-out) both;
-}
-
-html[lang="my"] .rise-mask {
-  overflow: visible;
-  padding-bottom: 0;
-  margin-bottom: 0;
-}
-
-html[lang="my"] .rise-line {
-  animation-name: fade-in;
-  animation-duration: 0.9s;
-  transform: none;
 }
 
 .marquee-track {
