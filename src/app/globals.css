@@ -197,6 +197,47 @@ a {
   transform: none;
 }
 
+/* ---------- 3D tilt frames ---------- */
+
+.tilt-frame {
+  position: relative;
+  display: block;
+  transform: perspective(1200px) rotateX(0deg) rotateY(0deg);
+  transition: transform 320ms var(--ease-out);
+  will-change: transform;
+}
+
+.tilt-glare {
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    420px circle at var(--glare-x, 50%) var(--glare-y, 50%),
+    rgba(255, 255, 255, 0.22),
+    transparent 58%
+  );
+  mix-blend-mode: soft-light;
+  opacity: 0;
+  transition: opacity 400ms ease;
+}
+
+@media (hover: hover) {
+  .tilt-frame:hover .tilt-glare {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tilt-frame {
+    transform: none !important;
+    transition: none;
+  }
+
+  .tilt-glare {
+    display: none;
+  }
+}
+
 /* ---------- View transitions ---------- */
 
 ::view-transition-group(.morph) {
