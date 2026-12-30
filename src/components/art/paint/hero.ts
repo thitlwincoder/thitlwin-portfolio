@@ -1490,6 +1490,48 @@ function paintStation(ctx: Ctx, rng: Rng) {
   const postL = 604;
   const postR = 786;
 
+  /* ---------------- canopy shadow falling on the platform ---------------- */
+  ctx.save();
+  ctx.beginPath();
+  ctx.moveTo(eaveL + 26, baseY - 17);
+  ctx.lineTo(eaveR + 18, baseY - 19);
+  ctx.lineTo(eaveR + 6, baseY - 1);
+  ctx.lineTo(eaveL + 10, baseY - 1);
+  ctx.closePath();
+  const shadeGrad = ctx.createLinearGradient(0, baseY - 19, 0, baseY - 1);
+  shadeGrad.addColorStop(0, "rgba(42, 56, 50, 0.22)");
+  shadeGrad.addColorStop(1, "rgba(42, 56, 50, 0.08)");
+  ctx.fillStyle = shadeGrad;
+  ctx.fill();
+  ctx.restore();
+
+  /* ---------------- yellow tactile paving along the platform edge ---------------- */
+  ctx.save();
+  ctx.lineCap = "butt";
+  for (let x = px0 + 8; x <= px1 - 8; x += 1.5) {
+    const y = tY(x) - 18;
+    ctx.strokeStyle = "rgba(210, 176, 62, 0.88)";
+    ctx.lineWidth = 4.6;
+    ctx.beginPath();
+    ctx.moveTo(x, y);
+    ctx.lineTo(x + 1.2, tY(x + 1.2) - 18);
+    ctx.stroke();
+  }
+  // raised dots / joints, a little worn
+  for (let x = px0 + 14; x <= px1 - 12; x += 6) {
+    const y = tY(x) - 18;
+    if (rng() < 0.2) continue;
+    ctx.fillStyle = rng() < 0.65 ? "rgba(168, 136, 40, 0.55)" : "rgba(244, 218, 120, 0.7)";
+    ctx.beginPath();
+    ctx.arc(x, y + range(rng, -1, 1), 1.1, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  for (let x = px0 + 38; x < px1 - 16; x += 44) {
+    const y = tY(x) - 18;
+    curve(ctx, [[x, y - 2.4], [x + 0.6, y + 2.6]], "rgba(86, 72, 36, 0.5)", 1.1, 0.8);
+  }
+  ctx.restore();
+
   /* ---------------- long concrete bench along the back ---------------- */
   const benchX0 = 604;
   const benchX1 = 846;
@@ -1504,6 +1546,30 @@ function paintStation(ctx: Ctx, rng: Rng) {
     ctx.fillStyle = "#8e8674";
     ctx.fillRect(lx + 2, benchY + 2, 5, baseY - benchY - 2);
   }
+  // low backrest rail on two brackets
+  ctx.save();
+  ctx.strokeStyle = "#7c705d";
+  ctx.lineWidth = 2.4;
+  ctx.lineCap = "round";
+  for (const bx of [622, 704, 786, 838]) {
+    ctx.beginPath();
+    ctx.moveTo(bx, benchY - 1);
+    ctx.lineTo(bx, benchY - 15);
+    ctx.stroke();
+  }
+  ctx.strokeStyle = "#9b7e58";
+  ctx.lineWidth = 4.2;
+  ctx.beginPath();
+  ctx.moveTo(benchX0 + 2, benchY - 15);
+  ctx.lineTo(benchX1 - 4, benchY - 15);
+  ctx.stroke();
+  ctx.strokeStyle = "rgba(232, 206, 164, 0.6)";
+  ctx.lineWidth = 1.3;
+  ctx.beginPath();
+  ctx.moveTo(benchX0 + 3, benchY - 16.5);
+  ctx.lineTo(benchX1 - 5, benchY - 16.5);
+  ctx.stroke();
+  ctx.restore();
   // seat slab
   const seatGrad = ctx.createLinearGradient(0, benchY - 4, 0, benchY + 6);
   seatGrad.addColorStop(0, "#efe9db");
@@ -1512,6 +1578,7 @@ function paintStation(ctx: Ctx, rng: Rng) {
   ctx.fillStyle = seatGrad;
   ctx.fillRect(benchX0, benchY - 2, benchX1 - benchX0, 8);
   curve(ctx, [[benchX0, benchY - 1.4], [benchX1, benchY - 1.4]], "#fff9ea", 1.6, 0.75);
+  curve(ctx, [[benchX0 + 2, benchY + 5.6], [benchX1 - 2, benchY + 5.6]], "rgba(80, 72, 58, 0.45)", 1.2, 0.8);
 
   /* ---------------- shelter roof underside + truss ---------------- */
   // white gable infill under the metal sheets
@@ -1575,21 +1642,40 @@ function paintStation(ctx: Ctx, rng: Rng) {
   };
   const drawBrace = (x: number, dir: number) => {
     ctx.save();
-    ctx.strokeStyle = "#ddd6c4";
-    ctx.lineWidth = 4;
     ctx.lineCap = "round";
+    // shadowed underside first, then the sunlit face
+    ctx.strokeStyle = "rgba(74, 68, 56, 0.55)";
+    ctx.lineWidth = 5.2;
     ctx.beginPath();
-    ctx.moveTo(x, eaveY + 34);
-    ctx.lineTo(x + dir * 30, eaveY + 6);
+    ctx.moveTo(x + 1, eaveY + 35.5);
+    ctx.lineTo(x + dir * 31, eaveY + 7.5);
     ctx.stroke();
-    ctx.strokeStyle = "rgba(96, 88, 72, 0.4)";
-    ctx.lineWidth = 1.2;
+    ctx.strokeStyle = "#e8e1cf";
+    ctx.lineWidth = 3.8;
     ctx.beginPath();
-    ctx.moveTo(x, eaveY + 34 + 2);
-    ctx.lineTo(x + dir * 30, eaveY + 6 + 2);
+    ctx.moveTo(x, eaveY + 33);
+    ctx.lineTo(x + dir * 30, eaveY + 5.5);
+    ctx.stroke();
+    ctx.strokeStyle = "rgba(255, 252, 240, 0.6)";
+    ctx.lineWidth = 1.1;
+    ctx.beginPath();
+    ctx.moveTo(x - 0.6, eaveY + 32.4);
+    ctx.lineTo(x + dir * 29.4, eaveY + 4.9);
     ctx.stroke();
     ctx.restore();
   };
+  // gusset plates where the braces meet the posts
+  for (const gx of [postL, postR]) {
+    ctx.fillStyle = "#cfc8b6";
+    ctx.beginPath();
+    ctx.roundRect(gx - 5.5, eaveY + 30, 11, 9, 2);
+    ctx.fill();
+    ctx.fillStyle = "#6f6653";
+    ctx.beginPath();
+    ctx.arc(gx - 2.4, eaveY + 34.5, 1.1, 0, Math.PI * 2);
+    ctx.arc(gx + 2.4, eaveY + 34.5, 1.1, 0, Math.PI * 2);
+    ctx.fill();
+  }
   drawPost(postL);
   drawPost(postR);
   drawBrace(postL, -1);
@@ -1630,56 +1716,58 @@ function paintStation(ctx: Ctx, rng: Rng) {
   // sunlit ridge + eave edges
   curve(ctx, [[eaveL - 5, eaveY - 1.4], [cx, ridgeY - 3.6], [eaveR + 5, eaveY - 1.4]], "#f4f6ef", 1.8, 0.85);
   curve(ctx, [[eaveL - 5, eaveY + 6], [cx, ridgeY + 5], [eaveR + 5, eaveY + 6]], "#5f6c70", 2.2, 0.65);
+  // sky reflections sweeping across the metal sheets
+  ctx.save();
+  ctx.globalAlpha = 0.34;
+  ctx.fillStyle = "#f2f8f8";
+  ctx.beginPath();
+  ctx.moveTo(cx - 92, ridgeY + 4);
+  ctx.lineTo(cx - 112, eaveY - 2);
+  ctx.lineTo(cx - 92, eaveY - 2);
+  ctx.lineTo(cx - 72, ridgeY + 4);
+  ctx.closePath();
+  ctx.fill();
+  ctx.globalAlpha = 0.22;
+  ctx.beginPath();
+  ctx.moveTo(cx + 34, ridgeY + 4);
+  ctx.lineTo(cx + 58, eaveY - 2);
+  ctx.lineTo(cx + 70, eaveY - 2);
+  ctx.lineTo(cx + 46, ridgeY + 4);
+  ctx.closePath();
+  ctx.fill();
+  ctx.restore();
   // corrugation ribs on both slopes
   for (const dir of [-1, 1]) {
-    for (let i = 1; i <= 13; i++) {
-      const t = i / 14;
+    for (let i = 1; i <= 15; i++) {
+      const t = i / 16;
       const x = cx + dir * t * (eaveR - cx + 4);
       const topY = ridgeY - 4 + t * (eaveY - 2 - (ridgeY - 4));
-      ctx.strokeStyle = i % 2 === 0 ? "rgba(60, 78, 84, 0.34)" : "rgba(255, 255, 255, 0.35)";
-      ctx.lineWidth = 1.2;
+      ctx.strokeStyle = i % 2 === 0 ? "rgba(52, 70, 78, 0.42)" : "rgba(255, 255, 255, 0.42)";
+      ctx.lineWidth = 1.25;
       ctx.beginPath();
       ctx.moveTo(x, topY + 0.8);
       ctx.lineTo(x, topY + 8);
       ctx.stroke();
     }
   }
+  // light rust and patina near the eaves
+  for (let i = 0; i < 14; i++) {
+    const side = rng() < 0.5 ? -1 : 1;
+    const t = range(rng, 0.7, 1);
+    const x = cx + side * t * (eaveR - cx + 4);
+    const y = ridgeY - 4 + t * (eaveY - 2 - (ridgeY - 4)) + range(rng, 2, 7);
+    dab(ctx, x, y, range(rng, 3, 7), "#a9784f", range(rng, 0.16, 0.34), 1, rng() * 6, 1.6);
+  }
   // ridge cap
   curve(ctx, [[cx - 5, ridgeY - 3.4], [cx + 5, ridgeY - 3.4]], "#eef2ee", 2.2, 0.9);
 
-  // small leaf emblem on the gable tie beam
-  ctx.fillStyle = "#3f7c52";
+  // bolted steel gusset at the tie-beam centre (plain detail, no emblem)
+  ctx.fillStyle = "#6f6452";
+  ctx.fillRect(cx - 6, eaveY + 11.2, 12, 7.6);
+  ctx.fillStyle = "#d8cfba";
   ctx.beginPath();
-  ctx.arc(cx, eaveY + 15, 7, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.fillStyle = "#f5ecd6";
-  ctx.beginPath();
-  ctx.moveTo(cx - 3.4, eaveY + 17.6);
-  ctx.quadraticCurveTo(cx - 2.8, eaveY + 10.6, cx + 4, eaveY + 11.2);
-  ctx.quadraticCurveTo(cx + 3.4, eaveY + 17.4, cx - 3.4, eaveY + 17.6);
-  ctx.fill();
-
-  /* ---------------- station name board (leaf mark, no text) ---------------- */
-  const nx = 884;
-  const nBase = tY(nx) - 38;
-  curve(ctx, [[nx + 4, nBase], [nx + 4, nBase - 54]], "#6d5a44", 3.4, 0.95);
-  curve(ctx, [[nx + 54, nBase], [nx + 54, nBase - 54]], "#6d5a44", 3.4, 0.95);
-  ctx.fillStyle = "#f7f2e4";
-  ctx.fillRect(nx - 6, nBase - 60, 70, 24);
-  ctx.fillStyle = "rgba(120, 104, 80, 0.35)";
-  ctx.fillRect(nx - 6, nBase - 38, 70, 2.4);
-  ctx.strokeStyle = "#6d5a44";
-  ctx.lineWidth = 2.2;
-  ctx.strokeRect(nx - 6, nBase - 60, 70, 24);
-  ctx.fillStyle = "#3f7c52";
-  ctx.beginPath();
-  ctx.arc(nx + 29, nBase - 48, 7, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.fillStyle = "#f5ecd6";
-  ctx.beginPath();
-  ctx.moveTo(nx + 25, nBase - 45);
-  ctx.quadraticCurveTo(nx + 26, nBase - 52, nx + 33, nBase - 51);
-  ctx.quadraticCurveTo(nx + 32, nBase - 45, nx + 25, nBase - 45);
+  ctx.arc(cx - 3.1, eaveY + 15, 1.35, 0, Math.PI * 2);
+  ctx.arc(cx + 3.1, eaveY + 15, 1.35, 0, Math.PI * 2);
   ctx.fill();
 
   /* ---------------- utility pole with street lamp + blue station plate ---------------- */
@@ -1701,6 +1789,17 @@ function paintStation(ctx: Ctx, rng: Rng) {
   ctx.fillStyle = "#4a4339";
   ctx.fillRect(ux - 18, ub - 142, 36, 4);
   for (const ix of [ux - 14, ux, ux + 14]) dab(ctx, ix, ub - 145, 2.2, "#d8d4c4", 0.95, 0);
+  // pole bands + small junction box
+  ctx.fillStyle = "rgba(190, 184, 168, 0.55)";
+  for (const by of [ub - 108, ub - 72, ub - 30]) ctx.fillRect(ux - 4, by, 8, 2.2);
+  ctx.fillStyle = "#9a9484";
+  ctx.fillRect(ux + 3, ub - 118, 9, 13);
+  ctx.fillStyle = "#d4cfc0";
+  ctx.fillRect(ux + 3, ub - 118, 9, 1.8);
+  ctx.fillStyle = "rgba(60, 54, 46, 0.5)";
+  ctx.beginPath();
+  ctx.arc(ux + 7.6, ub - 112, 1.3, 0, Math.PI * 2);
+  ctx.fill();
   // street lamp arm bending over the platform
   ctx.save();
   ctx.strokeStyle = "#4f483d";
@@ -1711,51 +1810,75 @@ function paintStation(ctx: Ctx, rng: Rng) {
   ctx.quadraticCurveTo(ux + 22, ub - 138, ux + 30, ub - 128);
   ctx.stroke();
   ctx.restore();
-  // enamel shade + warm bulb
-  ctx.fillStyle = "#5a5348";
+  // enamel dome shade + warm bulb
+  ctx.fillStyle = "#46554a";
   ctx.beginPath();
-  ctx.moveTo(ux + 20, ub - 128);
-  ctx.lineTo(ux + 42, ub - 128);
-  ctx.lineTo(ux + 36, ub - 118);
-  ctx.lineTo(ux + 26, ub - 118);
+  ctx.moveTo(ux + 18, ub - 126);
+  ctx.quadraticCurveTo(ux + 31, ub - 138, ux + 44, ub - 126);
+  ctx.lineTo(ux + 40, ub - 122);
+  ctx.lineTo(ux + 22, ub - 122);
   ctx.closePath();
   ctx.fill();
-  dab(ctx, ux + 31, ub - 115, 5.5, "#fff2c8", 0.95, 0);
-  for (let i = 0; i < 6; i++) dab(ctx, ux + 31, ub - 112, range(rng, 14, 26), "#ffe2a0", 0.14, 0);
-  // blue vertical station plate with leaf emblem (no text)
+  ctx.fillStyle = "rgba(240, 234, 214, 0.65)";
+  ctx.beginPath();
+  ctx.ellipse(ux + 24, ub - 126.5, 3.4, 1.6, -0.5, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = "#e9e0c8";
+  ctx.beginPath();
+  ctx.ellipse(ux + 31, ub - 121, 4.6, 2.2, 0, 0, Math.PI * 2);
+  ctx.fill();
+  dab(ctx, ux + 31, ub - 117, 4.4, "#fff2c8", 0.95, 0);
+  for (let i = 0; i < 7; i++) dab(ctx, ux + 31, ub - 114, range(rng, 14, 26), "#ffe2a0", 0.13, 0);
+  // blue vertical station plate (plain white lines, no emblem)
   ctx.fillStyle = "#2c5a86";
   ctx.beginPath();
   ctx.roundRect(ux - 16, ub - 106, 14, 44, 2.5);
   ctx.fill();
-  ctx.strokeStyle = "rgba(240, 236, 224, 0.65)";
-  ctx.lineWidth = 1.2;
+  ctx.strokeStyle = "rgba(240, 236, 224, 0.6)";
+  ctx.lineWidth = 1.1;
   ctx.strokeRect(ux - 14.6, ub - 104.6, 11.2, 41.2);
-  ctx.fillStyle = "#f3eedc";
-  ctx.beginPath();
-  ctx.ellipse(ux - 9, ub - 91, 3.2, 5.2, 0.5, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.fillStyle = "#2c5a86";
-  curve(ctx, [[ux - 10.6, ub - 87.5], [ux - 7.4, ub - 94.5]], "#2c5a86", 1.2, 0.9);
-  dab(ctx, ux - 9, ub - 80, 2.2, "#f3eedc", 0.85, 0);
-  dab(ctx, ux - 9, ub - 72, 2.2, "#f3eedc", 0.85, 0);
+  ctx.fillStyle = "rgba(243, 238, 220, 0.88)";
+  ctx.fillRect(ux - 11.6, ub - 96, 5.6, 2.2);
+  ctx.fillRect(ux - 11.6, ub - 89, 5.6, 2.2);
+  ctx.fillRect(ux - 11.6, ub - 82, 5.6, 2.2);
+  ctx.fillRect(ux - 11.6, ub - 75, 3.6, 2.2);
+
+  // second slim pole on the right, carrying the wires on
+  const ux2 = 962;
+  const ub2 = tY(ux2) - 38;
+  ctx.fillStyle = "#a8a292";
+  ctx.fillRect(ux2 - 2.4, ub2 - 112, 4.8, 112);
+  ctx.fillStyle = "rgba(255, 255, 255, 0.35)";
+  ctx.fillRect(ux2 - 2.4, ub2 - 112, 1.4, 112);
+  ctx.fillStyle = "#5a5348";
+  ctx.fillRect(ux2 - 14, ub2 - 104, 28, 3.4);
+  for (const ix of [ux2 - 10, ux2 + 10]) dab(ctx, ix, ub2 - 107, 2, "#d8d4c4", 0.95, 0);
+
   // wires heading right above the roof
   ctx.save();
-  ctx.strokeStyle = "rgba(52, 48, 42, 0.55)";
-  ctx.lineWidth = 1.2;
-  for (const off of [0, 5]) {
+  for (const [off, sag] of [
+    [0, 18],
+    [5, 24],
+  ] as [number, number][]) {
+    ctx.strokeStyle = "rgba(52, 48, 42, 0.55)";
+    ctx.lineWidth = 1.2;
     ctx.beginPath();
-    ctx.moveTo(ux - 14 + off * 2, ub - 146 - off);
-    ctx.quadraticCurveTo(ux + 260, ub - 176 - off * 4, 1210, ub - 118 - off * 6);
+    ctx.moveTo(ux - 12 + off * 2, ub - 146 - off);
+    ctx.quadraticCurveTo((ux + ux2) / 2, ub - 150 + sag, ux2 - 10 + off, ub2 - 108 - off);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(ux2 + 10 - off, ub2 - 108 - off);
+    ctx.quadraticCurveTo((ux2 + 1210) / 2, ub2 - 96 + sag, 1210, ub2 - 70 - off);
     ctx.stroke();
   }
   ctx.restore();
 
   /* ---------------- white planter boxes with red/pink blooms ---------------- */
   const planters: [number, number][] = [
-    [560, 16],
-    [902, 22],
-    [930, 24],
-    [958, 18],
+    [856, 22],
+    [888, 22],
+    [920, 22],
+    [942, 18],
   ];
   for (const [fx, w] of planters) {
     const fb = tY(fx) - 36;
@@ -1795,6 +1918,32 @@ function paintStation(ctx: Ctx, rng: Rng) {
         pick(rng, ["#e8654f", "#f4a58c", "#e8654f", "#f78d9a", "#f8e08a"]),
       );
     }
+  }
+
+  // two milk churns beside the crates
+  for (const [cxp, cy] of [
+    [546, baseY],
+    [554, baseY],
+  ] as [number, number][]) {
+    const churn = ctx.createLinearGradient(cxp - 5, 0, cxp + 5, 0);
+    churn.addColorStop(0, "#d9d6ca");
+    churn.addColorStop(0.5, "#aeb2ae");
+    churn.addColorStop(1, "#6f7675");
+    ctx.fillStyle = churn;
+    ctx.beginPath();
+    ctx.roundRect(cxp - 5, cy - 20, 10, 20, 2.5);
+    ctx.fill();
+    ctx.fillStyle = "#8b9291";
+    ctx.beginPath();
+    ctx.roundRect(cxp - 6, cy - 23, 12, 4, 2);
+    ctx.fill();
+    ctx.fillStyle = "rgba(245, 244, 236, 0.6)";
+    ctx.fillRect(cxp - 4, cy - 25, 8, 2);
+    ctx.strokeStyle = "rgba(70, 74, 72, 0.5)";
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.arc(cxp, cy - 19, 4.2, Math.PI, 0);
+    ctx.stroke();
   }
 
   // crates left of the shelter
