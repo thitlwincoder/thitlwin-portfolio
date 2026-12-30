@@ -87,9 +87,9 @@ export function SelectedWork() {
             key={project.slug}
             href={`/work/${project.slug}`}
             onPointerEnter={(event) => enterRow(event, index)}
-            className="group grid grid-cols-[4.25rem_1fr] gap-x-3 gap-y-6 border-b py-10 sm:grid-cols-12 sm:gap-x-4 sm:py-14"
+            className="group grid grid-cols-[5.25rem_1fr] gap-x-3 gap-y-6 border-b py-10 sm:grid-cols-12 sm:gap-x-4 sm:py-14"
           >
-            <span className="eyebrow pt-3 text-accent sm:col-span-2">
+            <span className="eyebrow whitespace-nowrap pt-3 text-accent sm:col-span-2">
               Chapter {project.index}
             </span>
 
