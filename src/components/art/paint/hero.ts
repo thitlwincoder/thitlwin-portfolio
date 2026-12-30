@@ -1575,30 +1575,40 @@ function paintTrack(ctx: Ctx, rng: Rng) {
   strokeLine(-0.5, "#e8dabc", 3.4, 0.95);
   strokeLine(1.8, "#b8a586", 5, 0.55);
 
-  // ballast face stones
-  const stones = ["#bfae8f", "#d9caab", "#efe3c8", "#8f7f66", "#a8967a", "#f7eed7", "#7f6f58"];
-  for (let x = -50; x <= 1670; x += 2.2) {
+  // ballast face stones: muted broken-gravel speckle (no bright egg-like pebbles)
+  const stones = ["#a99b82", "#b6a68c", "#c2b296", "#94866f", "#8b7d66", "#cfc0a4", "#7a6d59"];
+  for (let x = -50; x <= 1670; x += 1.9) {
     const ry = heroTrackY(x);
-    for (let k = 0; k < 2; k++) {
-      const dy = range(rng, 1.5, 10.5);
-      const fade = 1 - (dy - 1.5) / 10;
+    for (let k = 0; k < 3; k++) {
+      const dy = range(rng, 1.2, 11);
+      const fade = 1 - (dy - 1.2) / 11;
       dab(
         ctx,
-        x + range(rng, -1.4, 1.4),
+        x + range(rng, -1.2, 1.2),
         ry + dy,
-        range(rng, 1.0, 2.5) * (0.7 + fade * 0.5),
+        range(rng, 0.75, 1.85) * (0.75 + fade * 0.4),
         pick(rng, stones),
-        range(rng, 0.38, 0.78),
+        range(rng, 0.3, 0.62),
         1,
         rng() * 6,
-        1.7,
+        range(rng, 1.15, 1.5),
       );
     }
   }
-  for (let i = 0; i < 110; i++) {
+  for (let i = 0; i < 70; i++) {
     const x = range(rng, -40, 1660);
     const ry = heroTrackY(x);
-    dab(ctx, x, ry + range(rng, 2.5, 10.5), range(rng, 2.0, 3.6), pick(rng, stones), range(rng, 0.5, 0.82), 1, rng() * 6, 1.4);
+    dab(
+      ctx,
+      x,
+      ry + range(rng, 2.5, 10.5),
+      range(rng, 1.5, 2.6),
+      pick(rng, ["#94866f", "#8b7d66", "#a99b82", "#7a6d59"]),
+      range(rng, 0.42, 0.64),
+      1,
+      rng() * 6,
+      1.35,
+    );
   }
 
   /* ---------------- sleepers seen end-on, mostly tucked under the rail ---------------- */
@@ -1921,11 +1931,6 @@ function paintTrack(ctx: Ctx, rng: Rng) {
       paintFlower(ctx, rng, fx, fy, range(rng, 1.7, 2.6), rng() < 0.82 ? color : pick(rng, ["#fffaf0", "#f8e28c", "#f4a58c"]));
     }
   }
-  for (let i = 0; i < 42; i++) {
-    const fx = range(rng, -20, 1640);
-    const fy = heroTrackY(fx) + range(rng, 10, 20);
-    dab(ctx, fx, fy, range(rng, 1.5, 2.4), pick(rng, ["#fffaf0", "#f8e28c", "#f4a58c", "#e8654f"]), 0.92, 0);
-  }
 }
 
 /* ------------------------------------------------------------------ */
@@ -1968,7 +1973,7 @@ function paintFlower(ctx: Ctx, rng: Rng, x: number, y: number, size: number, col
     );
   }
   // soft upper-left petal light
-  dab(ctx, x - size * 0.2, y - size * 0.18, size * 0.42, "#fffdf4", 0.5, 0, 0, 1.2);
+  dab(ctx, x - size * 0.2, y - size * 0.18, size * 0.34, "#fffdf4", 0.35, 0, 0, 1.15);
   if (poppy) {
     dab(ctx, x, y, size * 0.44, "#3d2a22", 0.95, 0);
     dab(ctx, x - size * 0.09, y - size * 0.09, size * 0.18, "#7a5a44", 0.75, 0);
@@ -2267,21 +2272,18 @@ function paintForeground(ctx: Ctx, rng: Rng) {
     paintRock(ctx, rng, rx, crestY(HILL_FRONT, rx) + off, rr);
   }
 
-  // tiny clover flowers / light flecks on the grass tips
-  for (let i = 0; i < 170; i++) {
+  // tiny clover blossoms clustered on the grass tips (no single oval dots)
+  for (let i = 0; i < 80; i++) {
     const x = range(rng, -10, 1610);
-    const y = Math.min(904, crestY(HILL_FRONT, x) + range(rng, 14, 104));
-    dab(
-      ctx,
-      x,
-      y,
-      range(rng, 2.2, 4.8),
-      pick(rng, ["#cfe393", "#9ec77f", "#f8e9b8", "#2c6645", "#5c9a62", "#fffaf0"]),
-      range(rng, 0.5, 0.9),
-      0,
-      0,
-      range(rng, 1.1, 1.7),
-    );
+    const y = Math.min(900, crestY(HILL_FRONT, x) + range(rng, 16, 98));
+    const tone = pick(rng, ["#fffaf0", "#f8e9b8", "#f6f0dc"]);
+    const rad = range(rng, 1.5, 2.4);
+    const rot = rng() * Math.PI * 2;
+    for (let k = 0; k < 4; k++) {
+      const a = rot + (k / 4) * Math.PI * 2;
+      dab(ctx, x + Math.cos(a) * rad, y + Math.sin(a) * rad * 0.8, range(rng, 1.2, 1.8), tone, range(rng, 0.62, 0.85), 0, a, 1.25);
+    }
+    dab(ctx, x, y, rad * 0.55, "#f2c24e", 0.85, 0);
   }
   ctx.restore();
 
