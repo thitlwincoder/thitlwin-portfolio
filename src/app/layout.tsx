@@ -1,26 +1,20 @@
 import type { Metadata, Viewport } from "next";
-import { Caveat, Lora, Nunito } from "next/font/google";
+import { Literata, Source_Sans_3 } from "next/font/google";
 import "./globals.css";
 import { Footer } from "@/components/footer";
 import { Grain } from "@/components/grain";
 import { Nav, SkipLink } from "@/components/nav";
 import { site } from "@/content/site";
 
-const lora = Lora({
+const literata = Literata({
   subsets: ["latin"],
-  variable: "--font-lora",
+  variable: "--font-literata",
   display: "swap",
 });
 
-const nunito = Nunito({
+const sourceSans = Source_Sans_3({
   subsets: ["latin"],
-  variable: "--font-nunito",
-  display: "swap",
-});
-
-const caveat = Caveat({
-  subsets: ["latin"],
-  variable: "--font-caveat",
+  variable: "--font-source-sans",
   display: "swap",
 });
 
@@ -62,7 +56,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#f6efe0",
+  themeColor: "#7eafd0",
   colorScheme: "light",
 };
 
@@ -71,7 +65,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html
       lang="en"
       data-scroll-behavior="smooth"
-      className={`${lora.variable} ${nunito.variable} ${caveat.variable}`}
+      className={`${literata.variable} ${sourceSans.variable}`}
     >
       <body>
         <div id="top" />

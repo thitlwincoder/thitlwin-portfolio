@@ -2,11 +2,11 @@ import { copy } from "@/content/copy";
 
 export function Footer() {
   return (
-    <footer className="border-t border-ink/15">
-      <div className="shell flex items-center justify-between gap-4 py-6 text-[0.8125rem] leading-relaxed text-smoke">
+    <footer className="border-t border-ink/10 bg-bg">
+      <div className="shell flex items-center justify-between gap-4 py-6 text-sm leading-relaxed text-smoke">
         <p>{copy.footer.rights}</p>
-        <a href="#top" className="eyebrow w-fit transition-colors duration-300 hover:text-accent">
-          {copy.footer.top} ↑
+        <a href="#top" className="w-fit transition-colors duration-300 hover:text-ink">
+          {copy.footer.top}
         </a>
       </div>
     </footer>

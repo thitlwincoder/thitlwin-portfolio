@@ -1,6 +1,5 @@
 import { About } from "@/components/about";
 import { Contact } from "@/components/contact";
-import { MeadowStrip } from "@/components/meadow-strip";
 import { Experience } from "@/components/experience";
 import { Hero } from "@/components/hero";
 import { SelectedWork } from "@/components/selected-work";
@@ -39,7 +38,6 @@ export default function Home() {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(personJsonLd) }}
       />
       <Hero />
-      <MeadowStrip />
       <SelectedWork />
       <About />
       <Experience />

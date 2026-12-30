@@ -1,26 +1,23 @@
 @import "tailwindcss";
 
 @theme inline {
-  --color-bg: #f6efe0;
-  --color-paper: #fbf6ea;
-  --color-ink: #2a2a24;
-  --color-accent: #4f7a5b;
-  --color-smoke: #6b6557;
-  --color-sky: #8db9d4;
-  --color-peach: #e7a26e;
-  --color-sun: #f2c879;
-  --color-dusk: #1f2a44;
-  --font-display: var(--font-lora), Georgia, "Times New Roman", serif;
-  --font-sans: var(--font-nunito), ui-sans-serif, system-ui, sans-serif;
-  --font-hand: var(--font-caveat), "Caveat", cursive;
-  --font-mono: var(--font-caveat), "Caveat", cursive;
+  --color-bg: #cfe0ea;
+  --color-paper: #eef4f1;
+  --color-ink: #1b2420;
+  --color-accent: #2c684c;
+  --color-smoke: #4a5850;
+  --color-sky: #7eafd0;
+  --color-meadow: #3f6d52;
+  --color-sun: #e8c27a;
+  --color-dusk: #1a2438;
+  --font-display: var(--font-literata), "Iowan Old Style", Georgia, serif;
+  --font-sans: var(--font-source-sans), ui-sans-serif, system-ui, sans-serif;
 }
 
 :root {
   color-scheme: light;
   --px: clamp(1.25rem, 4.2vw, 4.5rem);
-  --line: rgba(42, 42, 36, 0.16);
-  --paper-raised: #fbf6ea;
+  --line: rgba(27, 36, 32, 0.16);
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
@@ -48,7 +45,7 @@ body {
 
 ::selection {
   background: var(--color-accent);
-  color: var(--color-paper);
+  color: #f4f7f4;
 }
 
 a {
@@ -58,60 +55,48 @@ a {
 :focus-visible {
   outline: 2px solid var(--color-accent);
   outline-offset: 4px;
-  border-radius: 6px;
+  border-radius: 2px;
 }
-
-/* ---------- Storybook type ---------- */
 
 .display-hero,
 .display-section,
-.display-project {
+.display-project,
+.hero-title {
   font-family: var(--font-display);
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .display-hero {
-  font-size: clamp(2.1rem, 7.8vw, 7rem);
-  line-height: 1.1;
-  letter-spacing: -0.02em;
+  font-size: clamp(2.2rem, 6.4vw, 5.4rem);
+  line-height: 1.08;
+  letter-spacing: -0.03em;
 }
 
-/* Compact hero headline: leaves the diorama the stage. */
 .hero-title {
-  font-family: var(--font-display);
-  font-weight: 700;
-  font-size: clamp(1.8rem, 4.4vw, 4rem);
-  line-height: 1.08;
-  letter-spacing: -0.02em;
+  font-size: clamp(2rem, 5.2vw, 4.4rem);
+  line-height: 1.06;
+  letter-spacing: -0.03em;
 }
 
 .display-section {
-  font-size: clamp(2rem, 4.6vw, 4.2rem);
-  line-height: 1.14;
-  letter-spacing: -0.015em;
-  font-weight: 600;
+  font-size: clamp(2rem, 4.4vw, 3.8rem);
+  line-height: 1.12;
+  letter-spacing: -0.025em;
 }
 
 .display-project {
-  font-size: clamp(2.2rem, 5.6vw, 5.4rem);
-  line-height: 1.1;
-  letter-spacing: -0.02em;
+  font-size: clamp(2rem, 5vw, 4.4rem);
+  line-height: 1.08;
+  letter-spacing: -0.03em;
+}
+
+.meta {
+  font-family: var(--font-sans);
+  font-size: 0.8125rem;
   font-weight: 600;
+  letter-spacing: 0.04em;
+  line-height: 1.4;
 }
-
-.eyebrow {
-  font-family: var(--font-hand);
-  font-size: 1.0625rem;
-  font-weight: 600;
-  letter-spacing: 0.01em;
-  line-height: 1.35;
-}
-
-.font-hand {
-  font-family: var(--font-hand);
-}
-
-/* ---------- Structure ---------- */
 
 .shell {
   width: 100%;
@@ -122,51 +107,6 @@ a {
 
 .grain {
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-}
-
-.paper-card {
-  background: var(--paper-raised);
-  border: 1px solid var(--line);
-  border-radius: 1.5rem;
-  box-shadow: 0 24px 60px -36px rgba(42, 42, 36, 0.45);
-}
-
-/* Washi tape strip for pinned frames and postcards. */
-.tape {
-  position: absolute;
-  z-index: 10;
-  width: 5.25rem;
-  height: 1.55rem;
-  background-color: rgba(231, 162, 110, 0.62);
-  background-image: repeating-linear-gradient(
-    90deg,
-    rgba(255, 255, 255, 0.26) 0 6px,
-    transparent 6px 12px
-  );
-  box-shadow: 0 1px 2px rgba(42, 42, 36, 0.12);
-  opacity: 0.92;
-  -webkit-mask-image: linear-gradient(
-    90deg,
-    transparent 0,
-    #000 5px,
-    #000 calc(100% - 5px),
-    transparent 100%
-  );
-  mask-image: linear-gradient(
-    90deg,
-    transparent 0,
-    #000 5px,
-    #000 calc(100% - 5px),
-    transparent 100%
-  );
-}
-
-.tape-sky {
-  background-color: rgba(141, 185, 212, 0.62);
-}
-
-.tape-green {
-  background-color: rgba(79, 122, 91, 0.42);
 }
 
 .hairline-link {
@@ -193,32 +133,12 @@ a {
   transform-origin: left;
 }
 
-/* ---------- Motion ---------- */
-
 @keyframes rise {
   from {
     transform: translate3d(0, 112%, 0);
   }
   to {
     transform: translate3d(0, 0, 0);
-  }
-}
-
-@keyframes fade-in {
-  from {
-    opacity: 0;
-  }
-  to {
-    opacity: 1;
-  }
-}
-
-@keyframes marquee {
-  from {
-    transform: translate3d(0, 0, 0);
-  }
-  to {
-    transform: translate3d(-50%, 0, 0);
   }
 }
 
@@ -253,16 +173,6 @@ a {
   animation: rise 1.05s var(--ease-out) both;
 }
 
-.marquee-track {
-  display: flex;
-  width: max-content;
-  animation: marquee 46s linear infinite;
-}
-
-.marquee:hover .marquee-track {
-  animation-play-state: paused;
-}
-
 .art-drift {
   animation: cloud-drift 26s ease-in-out infinite alternate;
 }
@@ -293,7 +203,7 @@ a {
   animation: page-float 7.5s ease-in-out infinite;
 }
 
-.postcard-enter {
+.detail-enter {
   animation: fade-up-soft 0.42s var(--ease-out) both;
 }
 
@@ -342,31 +252,6 @@ a {
   }
 }
 
-@keyframes reveal-up {
-  from {
-    opacity: 0;
-    transform: translate3d(0, 26px, 0);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
-
-/* Scroll-driven where supported; everywhere else the content is simply visible. */
-@supports (animation-timeline: view()) {
-  @media (prefers-reduced-motion: no-preference) {
-    .reveal {
-      animation: reveal-up linear both;
-      animation-delay: var(--reveal-delay, 0ms);
-      animation-timeline: view();
-      animation-range: entry 0% entry 30%;
-    }
-  }
-}
-
-/* ---------- Soft tilt frames ---------- */
-
 .tilt-frame {
   position: relative;
   display: block;
@@ -382,7 +267,7 @@ a {
   border-radius: inherit;
   background: radial-gradient(
     420px circle at var(--glare-x, 50%) var(--glare-y, 50%),
-    rgba(255, 250, 235, 0.35),
+    rgba(255, 250, 235, 0.28),
     transparent 60%
   );
   mix-blend-mode: soft-light;
@@ -395,8 +280,6 @@ a {
     opacity: 1;
   }
 }
-
-/* ---------- View transitions ---------- */
 
 ::view-transition-group(.morph) {
   animation-duration: 520ms;
@@ -430,14 +313,13 @@ a {
     overflow: visible;
   }
 
-  .marquee-track,
   .art-drift,
   .art-sway,
   .art-sway-soft,
   .art-glow,
   .art-steam,
   .art-page,
-  .postcard-enter {
+  .detail-enter {
     animation: none !important;
   }
 

@@ -5,28 +5,18 @@ type SceneProps = { className?: string };
 export function Cloud({ x, y, s = 1, o = 1 }: { x: number; y: number; s?: number; o?: number }) {
   return (
     <g transform={`translate(${x} ${y}) scale(${s})`} opacity={o}>
-      <ellipse cx="0" cy="44" rx="180" ry="46" fill="#cfdce2" opacity="0.5" />
-      <circle cx="-108" cy="16" r="62" fill="#f6f1e2" />
-      <circle cx="-44" cy="-24" r="82" fill="#fbf7ec" />
-      <circle cx="42" cy="-40" r="70" fill="#fdfaf1" />
-      <circle cx="104" cy="0" r="66" fill="#f8f3e5" />
-      <circle cx="152" cy="26" r="44" fill="#f4efe0" />
-      <ellipse cx="10" cy="40" rx="175" ry="40" fill="#f7f2e3" />
-      <ellipse cx="30" cy="62" rx="150" ry="24" fill="#c9d7de" opacity="0.6" />
-      <circle cx="-56" cy="-48" r="38" fill="#fffef8" opacity="0.7" />
+      <ellipse cx="0" cy="44" rx="180" ry="46" fill="#b7cdd8" opacity="0.45" />
+      <circle cx="-108" cy="16" r="62" fill="#f4f7f6" />
+      <circle cx="-44" cy="-24" r="82" fill="#fbfdfe" />
+      <circle cx="42" cy="-40" r="70" fill="#ffffff" />
+      <circle cx="104" cy="0" r="66" fill="#f7fafb" />
+      <circle cx="152" cy="26" r="44" fill="#eef4f6" />
+      <ellipse cx="10" cy="40" rx="175" ry="40" fill="#f3f7f8" />
+      <ellipse cx="30" cy="62" rx="150" ry="24" fill="#c5d6de" opacity="0.55" />
+      <circle cx="-56" cy="-48" r="38" fill="#ffffff" opacity="0.75" />
     </g>
   );
 }
-
-const heroFlowers: [number, number, string, number][] = [
-  [58, 812, "#fbf4e2", 4], [134, 830, "#e7a26e", 3.5], [212, 808, "#f2c879", 3.5],
-  [292, 836, "#fbf4e2", 3], [368, 812, "#f5b8a0", 4], [462, 842, "#f2c879", 3.5],
-  [548, 820, "#fbf4e2", 4], [634, 846, "#e7a26e", 3.5], [716, 826, "#fbf4e2", 3],
-  [812, 852, "#f2c879", 4], [902, 840, "#f5b8a0", 3.5], [986, 860, "#fbf4e2", 4],
-  [1082, 848, "#e7a26e", 3.5], [1180, 864, "#f2c879", 3], [1272, 850, "#fbf4e2", 4],
-  [1362, 836, "#f5b8a0", 3.5], [1448, 824, "#fbf4e2", 3], [1528, 814, "#f2c879", 4],
-  [678, 858, "#e7a26e", 3], [1152, 822, "#fbf4e2", 3], [420, 862, "#fbf4e2", 3],
-];
 
 /** Hero painting: afternoon meadow, cumulus clouds, a reader under a tree. */
 export function HeroScene({ className }: SceneProps) {
@@ -40,10 +30,10 @@ export function HeroScene({ className }: SceneProps) {
     >
       <defs>
         <linearGradient id="hs-sky" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stopColor="#9cc6e1" />
-          <stop offset="44%" stopColor="#cfe3e8" />
-          <stop offset="72%" stopColor="#f6e8c9" />
-          <stop offset="100%" stopColor="#f3d6ad" />
+          <stop offset="0%" stopColor="#6aa4cc" />
+          <stop offset="38%" stopColor="#9cc4dc" />
+          <stop offset="68%" stopColor="#d5e6ea" />
+          <stop offset="100%" stopColor="#e7d7b4" />
         </linearGradient>
         <radialGradient id="hs-sun" cx="0.5" cy="0.5" r="0.5">
           <stop offset="0%" stopColor="#fff6dc" stopOpacity="0.98" />
@@ -136,22 +126,6 @@ export function HeroScene({ className }: SceneProps) {
         opacity="0.45"
       />
 
-      {/* Paper plane and its trail */}
-      <path
-        d="M600 372 C720 330 860 300 1052 286"
-        stroke="#fffdf5"
-        strokeWidth="3.5"
-        strokeLinecap="round"
-        strokeDasharray="1 14"
-        fill="none"
-        opacity="0.78"
-      />
-      <g transform="translate(1058 286) rotate(-10)">
-        <path d="M0 0 L76 10 L16 24 Z" fill="#fffdf6" />
-        <path d="M16 24 L76 10 L24 40 Z" fill="#e8e2d0" />
-        <path d="M0 0 L24 40 L10 26 Z" fill="#f7f1df" />
-      </g>
-
       {/* Lone tree on the right hill */}
       <g transform="translate(1440 676)">
         <ellipse cx="0" cy="8" rx="108" ry="16" fill="#2f5440" opacity="0.45" />
@@ -210,22 +184,7 @@ export function HeroScene({ className }: SceneProps) {
         <path d="M-12 -79 C-6 -86 7 -86 13 -79" stroke="#4d483f" strokeWidth="3" fill="none" strokeLinecap="round" />
       </g>
 
-      {/* Wildflowers and grass */}
-      <g>
-        {heroFlowers.map(([x, y, color, r], index) => (
-          <g key={index}>
-            <path
-              d={`M${x} ${y + r + 2} q2 -10 0 -18`}
-              stroke="#2f5440"
-              strokeWidth="2"
-              strokeLinecap="round"
-              fill="none"
-              opacity="0.7"
-            />
-            <circle cx={x} cy={y - 6} r={r} fill={color} />
-          </g>
-        ))}
-      </g>
+      {/* Quiet grass on the near ridge */}
       <g stroke="#39634d" strokeWidth="2.5" strokeLinecap="round" fill="none" opacity="0.55">
         <path d="M1360 780 q4 -18 8 -26 M1376 784 q-2 -16 -8 -24 M1392 782 q6 -16 14 -22" />
         <path d="M1210 804 q4 -16 8 -24 M1226 808 q-2 -14 -8 -22 M1242 806 q6 -14 14 -20" />
@@ -749,10 +708,10 @@ export function ReadingHillScene({ className }: SceneProps) {
     >
       <defs>
         <linearGradient id="rk-sky" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stopColor="#8fc0e2" />
-          <stop offset="45%" stopColor="#d3e7ea" />
-          <stop offset="74%" stopColor="#f8e9c9" />
-          <stop offset="100%" stopColor="#f5d8ae" />
+          <stop offset="0%" stopColor="#6aa4cc" />
+          <stop offset="45%" stopColor="#c5dde8" />
+          <stop offset="74%" stopColor="#dce8e4" />
+          <stop offset="100%" stopColor="#c9d9c4" />
         </linearGradient>
         <radialGradient id="rk-sun" cx="0.5" cy="0.5" r="0.5">
           <stop offset="0%" stopColor="#fff6dc" stopOpacity="0.98" />
@@ -1106,10 +1065,10 @@ export function JourneyRoadScene({ className }: SceneProps) {
     >
       <defs>
         <linearGradient id="jr-sky" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stopColor="#8fc0e2" />
-          <stop offset="46%" stopColor="#d3e7ea" />
-          <stop offset="74%" stopColor="#f8e9c9" />
-          <stop offset="100%" stopColor="#f5d8ae" />
+          <stop offset="0%" stopColor="#6aa4cc" />
+          <stop offset="46%" stopColor="#c5dde8" />
+          <stop offset="74%" stopColor="#dce8e4" />
+          <stop offset="100%" stopColor="#c9d9c4" />
         </linearGradient>
         <radialGradient id="jr-sun" cx="0.5" cy="0.5" r="0.5">
           <stop offset="0%" stopColor="#fff6dc" stopOpacity="0.98" />

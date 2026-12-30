@@ -13,8 +13,8 @@ export default function OpengraphImage() {
           height: "100%",
           display: "flex",
           position: "relative",
-          background: "#f6efe0",
-          color: "#2a2a24",
+          background: "#7eafd0",
+          color: "#f4f7f4",
           overflow: "hidden",
         }}
       >
@@ -25,7 +25,7 @@ export default function OpengraphImage() {
             top: 0,
             width: 1200,
             height: 630,
-            background: "linear-gradient(180deg, #f6efe0 0%, #e7eee4 55%, #d3e3e6 100%)",
+            background: "linear-gradient(180deg, #6aa4cc 0%, #9cc4dc 42%, #d5e6ea 72%, #3f6d52 100%)",
           }}
         />
         <div
@@ -33,76 +33,43 @@ export default function OpengraphImage() {
             position: "absolute",
             left: 860,
             top: 64,
-            width: 116,
-            height: 116,
+            width: 92,
+            height: 92,
             borderRadius: 999,
-            background: "#f5d2a0",
-          }}
-        />
-        <div
-          style={{
-            position: "absolute",
-            left: 770,
-            top: 150,
-            width: 270,
-            height: 70,
-            borderRadius: 999,
-            background: "#fdfaf1",
-          }}
-        />
-        <div
-          style={{
-            position: "absolute",
-            left: 850,
-            top: 98,
-            width: 130,
-            height: 110,
-            borderRadius: 999,
-            background: "#fdfaf1",
-          }}
-        />
-        <div
-          style={{
-            position: "absolute",
-            left: 1000,
-            top: 172,
-            width: 210,
-            height: 56,
-            borderRadius: 999,
-            background: "#fbf6ea",
+            background: "#f0d7a0",
           }}
         />
         <div
           style={{
             position: "absolute",
             left: -160,
-            top: 470,
+            top: 390,
             width: 1000,
             height: 420,
             borderRadius: "50% 50% 0 0",
-            background: "#a9c6ae",
+            background: "#5d8a6c",
           }}
         />
         <div
           style={{
             position: "absolute",
             left: 520,
-            top: 442,
+            top: 360,
             width: 940,
             height: 420,
             borderRadius: "50% 50% 0 0",
-            background: "#7ba488",
+            background: "#3f6d52",
           }}
         />
         <div
           style={{
             position: "absolute",
             left: -80,
-            top: 562,
+            top: 500,
             width: 1400,
             height: 360,
             borderRadius: "50% 50% 0 0",
-            background: "#6d9c82",
+            background: "#2c684c",
           }}
         />
 
@@ -117,36 +84,18 @@ export default function OpengraphImage() {
             padding: "58px 72px 52px",
           }}
         >
-          <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
-            <div style={{ width: 16, height: 16, borderRadius: 999, background: "#4f7a5b" }} />
-            <div
-              style={{
-                fontSize: 21,
-                letterSpacing: 3,
-                color: "rgba(42,42,36,0.72)",
-                fontWeight: 600,
-              }}
-            >
-              THIT LWIN SOE — SENIOR FLUTTER DEVELOPER
-            </div>
+          <div style={{ fontSize: 22, color: "rgba(244,247,244,0.86)", fontWeight: 600 }}>
+            Thit Lwin Soe — Senior Flutter Developer
           </div>
 
           <div style={{ display: "flex", flexDirection: "column" }}>
-            <div style={{ fontSize: 84, lineHeight: 1.06, fontWeight: 700, letterSpacing: -1.5 }}>
+            <div style={{ fontSize: 72, lineHeight: 1.06, fontWeight: 600, letterSpacing: -1.5 }}>
               Software for the
             </div>
-            <div
-              style={{
-                fontSize: 84,
-                lineHeight: 1.06,
-                fontWeight: 700,
-                letterSpacing: -1.5,
-                color: "#3f7058",
-              }}
-            >
+            <div style={{ fontSize: 72, lineHeight: 1.06, fontWeight: 600, letterSpacing: -1.5 }}>
               way we read, learn
             </div>
-            <div style={{ fontSize: 84, lineHeight: 1.06, fontWeight: 700, letterSpacing: -1.5 }}>
+            <div style={{ fontSize: 72, lineHeight: 1.06, fontWeight: 600, letterSpacing: -1.5 }}>
               &amp; remember.
             </div>
           </div>
@@ -156,7 +105,7 @@ export default function OpengraphImage() {
               display: "flex",
               justifyContent: "space-between",
               fontSize: 22,
-              color: "#173025",
+              color: "#f4f7f4",
               fontWeight: 600,
             }}
           >

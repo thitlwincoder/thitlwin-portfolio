@@ -1,13 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <defs>
-    <clipPath id="r">
-      <rect width="64" height="64" rx="14"/>
-    </clipPath>
-  </defs>
-  <g clip-path="url(#r)">
-    <rect width="64" height="64" fill="#f6efe0"/>
-    <circle cx="45" cy="21" r="9" fill="#e7a26e"/>
-    <path d="M0 47 C14 35 28 39 40 46 C50 52 58 47 64 43 L64 64 L0 64 Z" fill="#6f9a7b"/>
-    <path d="M0 54 C18 46 36 52 50 57 C56 59 60 58 64 56 L64 64 L0 64 Z" fill="#4f7a5b"/>
-  </g>
+  <rect width="64" height="64" fill="#7eafd0"/>
+  <circle cx="46" cy="20" r="8" fill="#f0d7a0"/>
+  <path d="M0 40 C16 30 30 34 42 40 C52 45 58 40 64 36 L64 64 L0 64 Z" fill="#4f8160"/>
+  <path d="M0 50 C18 44 36 50 50 54 C56 56 60 54 64 52 L64 64 L0 64 Z" fill="#2c684c"/>
 </svg>
