@@ -20,23 +20,23 @@ export type CrowConfig = {
    returns — the sky and the camphor are sometimes empty. */
 export const CROWS: CrowConfig[] = [
   {
-    x: 1047, y: 332, s: 0.5, opacity: 1, present: true, perched: true, perch: true,
+    x: 1047, y: 332, s: 0.34, opacity: 1, present: true, perched: true, perch: true,
     speed: 105, turn: 1.5, flap: 0.19, delay: 0, range: { x0: 420, x1: 1560, y0: 160, y1: 450 },
   },
   {
-    x: 1227, y: 178, s: 0.56, opacity: 1, present: true, perched: true, perch: true,
+    x: 1227, y: 178, s: 0.38, opacity: 1, present: true, perched: true, perch: true,
     speed: 95, turn: 1.35, flap: 0.21, delay: 0, range: { x0: 340, x1: 1600, y0: 156, y1: 380 },
   },
   {
-    x: 870, y: 186, s: 0.46, opacity: 1, present: true, perched: false, perch: true,
+    x: 870, y: 186, s: 0.32, opacity: 1, present: true, perched: false, perch: true,
     speed: 122, turn: 1.6, flap: 0.18, delay: 0, range: { x0: 300, x1: 1620, y0: 160, y1: 430 },
   },
   {
-    x: 640, y: 170, s: 0.3, opacity: 0.85, present: true, perched: false, perch: false,
+    x: 640, y: 170, s: 0.2, opacity: 0.85, present: true, perched: false, perch: false,
     speed: 92, turn: 1.05, flap: 0.17, delay: 0, range: { x0: -140, x1: 1740, y0: 150, y1: 320 },
   },
   {
-    x: 1700, y: 230, s: 0.24, opacity: 0.8, present: false, perched: false, perch: false,
+    x: 1700, y: 230, s: 0.16, opacity: 0.8, present: false, perched: false, perch: false,
     speed: 78, turn: 0.95, flap: 0.15, delay: 9, range: { x0: -160, x1: 1780, y0: 152, y1: 340 },
   },
 ];

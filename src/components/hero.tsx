@@ -89,7 +89,9 @@ export function Hero() {
         cfg: (typeof CROWS)[number];
         el: SVGGElement;
         flip: SVGGElement | null;
-        flipScale: number;
+        facing: number;
+        rollAngle: number;
+        rollVel: number;
         body: SVGGElement | null;
         wings: SVGGElement[];
         folds: SVGGElement[];
@@ -131,10 +133,25 @@ export function Hero() {
       const agents: Agent[] = [];
 
       const pickWanderTarget = (a: Agent) => {
-        for (let k = 0; k < 8; k++) {
+        const fx = Math.cos(a.h);
+        const fy = Math.sin(a.h);
+        // prefer waypoints ahead of the bird (within ~±70°) so it rarely has to U-turn
+        for (let k = 0; k < 16; k++) {
           const tx = rand(a.cfg.range.x0, a.cfg.range.x1);
           const ty = rand(a.cfg.range.y0, a.cfg.range.y1);
-          if (Math.hypot(tx - a.x, ty - a.y) > 150) {
+          const dx = tx - a.x;
+          const dy = ty - a.y;
+          const dist = Math.hypot(dx, dy);
+          if (dist > 140 && (dx * fx + dy * fy) / dist > 0.34) {
+            a.targetX = tx;
+            a.targetY = ty;
+            return;
+          }
+        }
+        for (let k = 0; k < 10; k++) {
+          const tx = rand(a.cfg.range.x0, a.cfg.range.x1);
+          const ty = rand(a.cfg.range.y0, a.cfg.range.y1);
+          if (Math.hypot(tx - a.x, ty - a.y) > 130) {
             a.targetX = tx;
             a.targetY = ty;
             return;
@@ -175,7 +192,9 @@ export function Hero() {
         a.flapBoost = 0;
         a.flare = 0;
         a.wingLift = 0;
-        a.flipScale = fromLeft ? 1 : -1;
+        a.facing = fromLeft ? 1 : -1;
+        a.rollAngle = fromLeft ? 0 : Math.PI;
+        a.rollVel = 0;
         a.wingAlpha = 1;
         a.foldAlpha = 0;
         a.bodyRot = 0;
@@ -189,7 +208,9 @@ export function Hero() {
           cfg,
           el,
           flip: el.querySelector<SVGGElement>(".hero-crow-flip"),
-          flipScale: 1,
+          facing: 1,
+          rollAngle: 0,
+          rollVel: 0,
           body: el.querySelector<SVGGElement>(".hero-crow-body"),
           wings: Array.from(el.querySelectorAll<SVGGElement>(".hero-bird-wing")),
           folds: Array.from(el.querySelectorAll<SVGGElement>(".hero-crow-fold")),
@@ -229,10 +250,12 @@ export function Hero() {
         };
         if (cfg.perched) {
           agent.h = 0;
-          agent.flipScale = 1;
+          agent.facing = 1;
+          agent.rollAngle = 0;
         } else {
           agent.h = rand(0, Math.PI * 2);
-          agent.flipScale = Math.cos(agent.h) >= 0 ? 1 : -1;
+          agent.facing = Math.cos(agent.h) >= 0 ? 1 : -1;
+          agent.rollAngle = agent.facing >= 0 ? 0 : Math.PI;
           agent.vx = Math.cos(agent.h) * cfg.speed;
           agent.vy = Math.sin(agent.h) * cfg.speed;
         }
@@ -343,7 +366,7 @@ export function Hero() {
         // visual pitch follows the real velocity vector
         const vh = Math.atan2(a.vy, a.vx);
         const folded = Math.atan2(Math.sin(vh), Math.abs(Math.cos(vh))) / RAD;
-        let targetPitch = clamp(folded * 0.8 + a.bank * 0.55 * (a.flipScale >= 0 ? 1 : -1), -42, 42);
+        let targetPitch = clamp(folded * 0.8 + a.bank * 0.55 * a.facing, -42, 42);
         if (a.flare > 0.45) targetPitch = 20;
         a.pitch += (targetPitch - a.pitch) * Math.min(1, dt * 7);
       };
@@ -379,7 +402,7 @@ export function Hero() {
               }
               a.perched = false;
               a.landing = null;
-              a.h = (a.flipScale >= 0 ? rand(-16, 16) : 180 + rand(-16, 16)) * RAD;
+              a.h = (a.facing >= 0 ? rand(-16, 16) : 180 + rand(-16, 16)) * RAD;
               const boost = cfg.speed * 0.6;
               a.vx = Math.cos(a.h) * boost;
               a.vy = Math.sin(a.h) * boost - 28;
@@ -476,10 +499,21 @@ export function Hero() {
           a.opacity += (targetOpacity - a.opacity) * Math.min(1, dt * 6);
 
           const wantPerched = a.perched;
-          const facing = Math.cos(a.h) >= 0 ? 1 : -1;
+          // only turn over near a vertical heading, then roll smoothly (no instant flip)
+          const headingFacing = Math.cos(a.h) >= 0 ? 1 : -1;
+          if (headingFacing !== a.facing && Math.abs(Math.cos(a.h)) < 0.45) {
+            a.facing = headingFacing;
+          }
+          const baseRoll = a.facing >= 0 ? 0 : Math.PI;
+          const targetRoll = baseRoll + Math.round((a.rollAngle - baseRoll) / (Math.PI * 2)) * Math.PI * 2;
+          const rollDiff = targetRoll - a.rollAngle;
           if (!wantPerched) {
-            a.flipScale += (facing - a.flipScale) * Math.min(1, dt * 13);
-            if (Math.abs(a.flipScale - facing) < 0.02) a.flipScale = facing;
+            // critically damped spring: ~0.6 s roll around the bird's vertical axis
+            a.rollVel += (rollDiff * 56 - a.rollVel * 15) * dt;
+            a.rollAngle += a.rollVel * dt;
+          } else if (Math.abs(rollDiff) > 0.001) {
+            a.rollVel = 0;
+            a.rollAngle += rollDiff * Math.min(1, dt * 12);
           }
 
           // body attitude: damped spring settles onto the perch, gentle idle sway
@@ -508,7 +542,7 @@ export function Hero() {
             rotation: wantPerched ? 0 : a.pitch,
             autoAlpha: a.opacity,
           });
-          if (a.flip) gsap.set(a.flip, { scaleX: a.flipScale });
+          if (a.flip) gsap.set(a.flip, { scaleX: Math.cos(a.rollAngle) });
           if (a.body) gsap.set(a.body, { rotation: a.bodyRot, y: a.bob });
           if (a.wings[0]) gsap.set(a.wings[0], { rotation: a.farAngle, autoAlpha: a.wingAlpha });
           if (a.wings[1]) gsap.set(a.wings[1], { rotation: a.wingAngle, autoAlpha: a.wingAlpha });
