@@ -1928,7 +1928,7 @@ function paintTrack(ctx: Ctx, rng: Rng) {
     for (let k = 0; k < n; k++) {
       const fx = cx + range(rng, -46, 46);
       const fy = heroTrackY(fx) + range(rng, 11, 18);
-      paintFlower(ctx, rng, fx, fy, range(rng, 1.7, 2.6), rng() < 0.82 ? color : pick(rng, ["#fffaf0", "#f8e28c", "#f4a58c"]));
+      paintFlower(ctx, rng, fx, fy, range(rng, 2.3, 3.0), rng() < 0.82 ? color : pick(rng, ["#fffaf0", "#f8e28c", "#f4a58c"]));
     }
   }
 }
@@ -1962,27 +1962,27 @@ function paintFlower(ctx: Ctx, rng: Rng, x: number, y: number, size: number, col
     const a = rot + (i / petals) * Math.PI * 2;
     dab(
       ctx,
-      x + Math.cos(a) * size * 0.82,
-      y + Math.sin(a) * size * 0.66,
-      size * (poppy ? 0.86 : 0.64),
+      x + Math.cos(a) * size * (poppy ? 0.72 : 1.0),
+      y + Math.sin(a) * size * (poppy ? 0.6 : 0.86),
+      size * (poppy ? 0.62 : 0.44),
       color,
-      range(rng, 0.84, 0.98),
-      0,
+      range(rng, 0.86, 0.98),
+      2,
       a,
-      poppy ? 1.22 : 1.42,
+      poppy ? 1.35 : 1.8,
     );
   }
   // soft upper-left petal light
   dab(ctx, x - size * 0.2, y - size * 0.18, size * 0.34, "#fffdf4", 0.35, 0, 0, 1.15);
   if (poppy) {
-    dab(ctx, x, y, size * 0.44, "#3d2a22", 0.95, 0);
-    dab(ctx, x - size * 0.09, y - size * 0.09, size * 0.18, "#7a5a44", 0.75, 0);
+    dab(ctx, x, y, size * 0.36, "#3d2a22", 0.95, 0);
+    dab(ctx, x - size * 0.08, y - size * 0.08, size * 0.14, "#7a5a44", 0.75, 0);
   } else {
-    dab(ctx, x, y, size * 0.5, "#f2c24e", 0.96, 0);
-    dab(ctx, x - size * 0.1, y - size * 0.1, size * 0.25, "#fbe28e", 0.85, 0);
+    dab(ctx, x, y, size * 0.38, "#f2c24e", 0.96, 0);
+    dab(ctx, x - size * 0.08, y - size * 0.08, size * 0.19, "#fbe28e", 0.85, 0);
     for (let i = 0; i < 4; i++) {
       const a = rot + i * 1.6;
-      dab(ctx, x + Math.cos(a) * size * 0.28, y + Math.sin(a) * size * 0.22, size * 0.12, "#c98b35", 0.7, 0);
+      dab(ctx, x + Math.cos(a) * size * 0.22, y + Math.sin(a) * size * 0.18, size * 0.09, "#c98b35", 0.7, 0);
     }
   }
 }
@@ -2085,65 +2085,77 @@ function paintForeground(ctx: Ctx, rng: Rng) {
   ctx.closePath();
   ctx.clip();
 
-  /* ---------------- sunlit crest ---------------- */
-  for (let x = -20; x < 1640; x += 11) {
-    const y = crestY(HILL_FRONT, x);
-    dab(
-      ctx,
-      x + range(rng, -5, 5),
-      y + range(rng, 1, 9),
-      range(rng, 18, 38),
-      pick(rng, ["#e3f0a4", "#d3e78d", "#c2dd7f", "#eaf3b4"]),
-      range(rng, 0.3, 0.55),
-      1,
-      rng() * 6,
-      2.3,
-    );
-    dab(
-      ctx,
-      x + range(rng, -8, 8),
-      y + range(rng, 16, 32),
-      range(rng, 26, 48),
-      pick(rng, ["#6aa865", "#4f9169", "#7fb26c"]),
-      range(rng, 0.22, 0.4),
-      1,
-      rng() * 6,
-      2.2,
-    );
-  }
-
-  /* ---------------- wind-combed light and shadow swaths ---------------- */
-  for (let band = 0; band < 6; band++) {
-    const baseY = 798 + band * 19;
-    const lightBand = band % 2 === 0;
-    for (let i = 0; i < 52; i++) {
-      const x = range(rng, -40, 1640);
-      const y = baseY + Math.sin(x * 0.006 + band * 1.7) * 9 + range(rng, -5, 5);
-      dab(
+  /* ---------------- sunlit crest: dense short strokes on the silhouette edge ---------------- */
+  for (let x = -20; x < 1640; x += 1.7) {
+    const top = crestY(HILL_FRONT, x);
+    for (let k = 0; k < 2; k++) {
+      blade(
+        ctx,
+        x + range(rng, -1, 1),
+        top + range(rng, 2, 14),
+        range(rng, 5, 11),
+        range(rng, 0.4, 4.2),
+        pick(rng, ["#e3f0a4", "#d3e78d", "#c2dd7f", "#eaf3b4", "#b6d678"]),
+        range(rng, 1.2, 2.0),
+        range(rng, 0.55, 0.88),
+      );
+    }
+    if (rng() < 0.5) {
+      blade(
         ctx,
         x,
-        y,
-        range(rng, 30, 58),
-        lightBand
-          ? pick(rng, ["#c9e085", "#dceb98", "#b3d67c", "#e6f1ad"])
-          : pick(rng, ["#2f716f", "#3b8074", "#27666b", "#4a8d74"]),
-        lightBand ? range(rng, 0.12, 0.2) : range(rng, 0.12, 0.18),
-        1,
-        range(rng, -0.45, 0.45),
-        range(rng, 1.15, 1.65),
+        top + range(rng, 14, 30),
+        range(rng, 7, 14),
+        range(rng, 1, 5),
+        pick(rng, ["#6aa865", "#4f9169", "#7fb26c", "#5b9966"]),
+        range(rng, 1.3, 2.2),
+        range(rng, 0.45, 0.75),
       );
     }
   }
-  // deeper blue-teal shade pooling toward the bottom edge
-  for (let i = 0; i < 26; i++) {
-    dab(ctx, range(rng, -20, 1620), range(rng, 846, 926), range(rng, 60, 120), "#1a505c", range(rng, 0.16, 0.26), 1, rng() * 6, 2.4);
+
+  /* ---------------- wind-combed grass waves (thin strokes, no blobs) ---------------- */
+  for (let band = 0; band < 7; band++) {
+    const baseY = 778 + band * 21;
+    const lightBand = band % 2 === 0;
+    const pal = lightBand
+      ? ["#c9e085", "#dceb98", "#b3d67c", "#e6f1ad"]
+      : ["#2f716f", "#3b8074", "#27666b", "#4a8d74"];
+    for (let i = 0; i < 150; i++) {
+      const x = range(rng, -40, 1640);
+      const wave = Math.sin(x * 0.0085 + band * 1.6) * 12 + Math.sin(x * 0.021 - band * 0.9) * 5;
+      const top = crestY(HILL_FRONT, x);
+      const y = Math.max(top + 3, baseY + wave + range(rng, -7, 7));
+      const depth = (y - top) / Math.max(1, 930 - top);
+      const len = range(rng, 16, 34) * (0.72 + depth * 0.5);
+      const col = lightBand
+        ? pick(rng, depth < 0.55 ? pal : ["#8fbd6c", "#7cae68", "#6aa265", "#b3d67c"])
+        : pick(rng, depth < 0.5 ? ["#4f9169", "#5b9966", "#3f8274", ...pal] : pal);
+      blade(ctx, x, y, len, range(rng, 2.6, 11), col, range(rng, 1.1, 2.2), range(rng, 0.22, 0.46));
+    }
+  }
+  // deep blue-teal wash toward the bottom, built from long dark strokes instead of oval dabs
+  for (let i = 0; i < 240; i++) {
+    const x = range(rng, -20, 1620);
+    const top = crestY(HILL_FRONT, x);
+    const y = Math.min(928, top + range(rng, 60, 150));
+    blade(
+      ctx,
+      x,
+      y,
+      range(rng, 18, 34),
+      range(rng, 3, 10),
+      pick(rng, ["#1a505c", "#1f5a63", "#236168", "#174852"]),
+      range(rng, 1.6, 3.0),
+      range(rng, 0.16, 0.32),
+    );
   }
 
   /* ---------------- fine combed grass strokes ---------------- */
   const fineLights = ["#dcea92", "#cfe181", "#bdd773", "#a9cd6d"];
   const fineMids = ["#8fbd6c", "#7cae68", "#6aa265", "#5b9866"];
   const fineShadows = ["#3f8274", "#34766f", "#2c6f6e", "#28656b", "#215a64"];
-  for (let i = 0; i < 1150; i++) {
+  for (let i = 0; i < 1600; i++) {
     const x = range(rng, -20, 1620);
     const top = crestY(HILL_FRONT, x);
     const y = top + 2 + rng() * (930 - top);
@@ -2193,6 +2205,25 @@ function paintForeground(ctx: Ctx, rng: Rng) {
     paintGrassTuft(ctx, rng, t.x, t.y, len, Math.round(range(rng, 7, 12)), pal, t.depth > 0.22);
   }
 
+  // mid-field clumps so the slope between crest and foreground has grass texture
+  for (let i = 0; i < 30; i++) {
+    const x = range(rng, -20, 1620);
+    const top = crestY(HILL_FRONT, x);
+    const y = Math.min(905, top + range(rng, 20, 70));
+    const depth = smooth(760, 900, y);
+    const len = range(rng, 14, 24) * (0.7 + depth * 0.7);
+    paintGrassTuft(
+      ctx,
+      rng,
+      x,
+      y,
+      len,
+      Math.round(range(rng, 6, 10)),
+      depth < 0.45 ? farGreens : farGreens.slice(2).concat(nearGreens.slice(2)),
+      depth > 0.3,
+    );
+  }
+
   // darker, taller tufts framing the bottom corners
   const edgeTufts: [number, number][] = [];
   for (let i = 0; i < 16; i++) edgeTufts.push([range(rng, -30, 250), range(rng, 902, 928)]);
@@ -2231,15 +2262,15 @@ function paintForeground(ctx: Ctx, rng: Rng) {
       const fx = px + range(rng, -62, 62);
       const fy = Math.min(908, crestY(HILL_FRONT, fx) + off + range(rng, -12, 14));
       const depth = smooth(760, 900, fy);
-      const size = range(rng, 3.3, 5.2) * (0.78 + depth * 0.72);
+      const size = range(rng, 3.3, 5.2) * (0.9 + depth * 0.68);
       const c = rng() < 0.84 ? color : pick(rng, ["#fffaf0", "#f8e28c", "#f4a58c", "#e8654f"]);
       flowerSpots.push([fx, fy, size, c]);
     }
   }
-  for (let i = 0; i < 26; i++) {
+  for (let i = 0; i < 16; i++) {
     const fx = range(rng, 30, 1580);
-    const fy = Math.min(904, crestY(HILL_FRONT, fx) + range(rng, 12, 86));
-    flowerSpots.push([fx, fy, range(rng, 1.7, 2.7), pick(rng, ["#fffaf0", "#f8e28c", "#f4a58c"])]);
+    const fy = Math.min(900, crestY(HILL_FRONT, fx) + range(rng, 14, 72));
+    flowerSpots.push([fx, fy, range(rng, 2.9, 3.6), pick(rng, ["#fffaf0", "#f8e28c", "#f4a58c"])]);
   }
   flowerSpots.sort((a, b) => a[1] - b[1]);
   for (const [fx, fy, size, color] of flowerSpots) paintFlower(ctx, rng, fx, fy, size, color);
@@ -2272,18 +2303,27 @@ function paintForeground(ctx: Ctx, rng: Rng) {
     paintRock(ctx, rng, rx, crestY(HILL_FRONT, rx) + off, rr);
   }
 
-  // tiny clover blossoms clustered on the grass tips (no single oval dots)
-  for (let i = 0; i < 80; i++) {
+  // grass seed heads catching the light (thin upstrokes with a slender grain tip)
+  for (let i = 0; i < 46; i++) {
     const x = range(rng, -10, 1610);
-    const y = Math.min(900, crestY(HILL_FRONT, x) + range(rng, 16, 98));
-    const tone = pick(rng, ["#fffaf0", "#f8e9b8", "#f6f0dc"]);
-    const rad = range(rng, 1.5, 2.4);
-    const rot = rng() * Math.PI * 2;
-    for (let k = 0; k < 4; k++) {
-      const a = rot + (k / 4) * Math.PI * 2;
-      dab(ctx, x + Math.cos(a) * rad, y + Math.sin(a) * rad * 0.8, range(rng, 1.2, 1.8), tone, range(rng, 0.62, 0.85), 0, a, 1.25);
+    const top = crestY(HILL_FRONT, x);
+    const y = Math.min(904, top + range(rng, 18, 95));
+    const lean = range(rng, 1.5, 6);
+    const h = range(rng, 8, 14);
+    blade(ctx, x, y, h, lean, pick(rng, ["#c9e085", "#b6d678", "#9bc66c", "#d9e99a"]), range(rng, 0.9, 1.4), 0.6);
+    if (rng() < 0.6) {
+      dab(
+        ctx,
+        x + lean,
+        y - h,
+        range(rng, 1.2, 1.9),
+        pick(rng, ["#f6ecd0", "#e9d9a4", "#fff6df"]),
+        0.8,
+        2,
+        1.15,
+        1.7,
+      );
     }
-    dab(ctx, x, y, rad * 0.55, "#f2c24e", 0.85, 0);
   }
   ctx.restore();
 
