@@ -31,7 +31,7 @@ jobs:
       - run: pnpm build
         env:
           GITHUB_PAGES: "true"
-          NEXT_PUBLIC_SITE_URL: https://thitlwincoder.github.io/thitlwin-portfolio
+          NEXT_PUBLIC_SITE_URL: https://thitlwincoder.github.io
       - run: touch out/.nojekyll
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3

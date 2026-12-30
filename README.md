@@ -49,9 +49,9 @@ Adding a case study: add an object to `projects` in `src/content/projects.ts` an
 
 ## Deploy
 
-- **GitHub Pages** (live at https://thitlwincoder.github.io/thitlwin-portfolio/): push to `main`; `.github/workflows/deploy.yml` runs `pnpm build` with `GITHUB_PAGES=true` and `NEXT_PUBLIC_SITE_URL=https://thitlwincoder.github.io/thitlwin-portfolio`, then deploys `out/`. `next.config.ts` turns on `output: "export"`, `basePath: "/thitlwin-portfolio"`, `trailingSlash`, unoptimized images and `NEXT_PUBLIC_BASE_PATH` (used by `src/lib/asset.ts` for `public/` images). Pages source must stay set to **GitHub Actions**.
+- **GitHub Pages** (live at https://thitlwincoder.github.io/, repo `thitlwincoder/thitlwincoder.github.io`): push to `main`; `.github/workflows/deploy.yml` runs `pnpm build` with `GITHUB_PAGES=true` and `NEXT_PUBLIC_SITE_URL=https://thitlwincoder.github.io`, then deploys `out/`. `next.config.ts` turns on `output: "export"`, `trailingSlash` and unoptimized images (no `basePath` because it is a user site at the domain root). Pages source must stay set to **GitHub Actions**.
 - **Vercel / other Node hosts**: build without `GITHUB_PAGES`, set `NEXT_PUBLIC_SITE_URL` to the domain.
-- Local static build check: `GITHUB_PAGES=true NEXT_PUBLIC_SITE_URL=https://thitlwincoder.github.io/thitlwin-portfolio pnpm build` → `out/`.
+- Local static build check: `GITHUB_PAGES=true NEXT_PUBLIC_SITE_URL=https://thitlwincoder.github.io pnpm build` → `out/`.
 
 ## Structure
 
