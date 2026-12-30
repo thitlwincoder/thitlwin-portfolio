@@ -449,153 +449,442 @@ function paintTreeClump(ctx: Ctx, rng: Rng, x: number, y: number, r: number, dar
   scatter(ctx, rng, x - r * 0.22, y - r * 1.02, r * 0.52, r * 0.42, Math.round(r * 1.1), [r * 0.16, r * 0.3], lights, [0.5, 0.85], 2);
 }
 
-function paintBigTree(ctx: Ctx, rng: Rng, x: number, y: number, s: number) {
-  for (let i = 0; i < 16; i++) {
-    dab(ctx, x + range(rng, -30, 120) * s, y + range(rng, -6, 14) * s, range(rng, 34, 70) * s, "#153d29", 0.2, 0, 0, 2.2);
-  }
+type Clump = [number, number, number]; // local x, y, radius
 
+type ClumpPalette = {
+  base: string;
+  body: string[];
+  dark: string[];
+  light: string[];
+};
+
+const CLUMP_PALETTES: ClumpPalette[] = [
+  {
+    base: "#123a30",
+    body: ["#174337", "#1b4a3b", "#1f5140", "#245a44", "#1c4d3c"],
+    dark: ["#0f312b", "#0c2925", "#113830"],
+    light: [],
+  },
+  {
+    base: "#1d4d3a",
+    body: ["#21573f", "#266246", "#2b6c49", "#32784d", "#2a6546"],
+    dark: ["#123a30", "#174234", "#153e33"],
+    light: ["#4c9558", "#5ba361", "#6cae67"],
+  },
+  {
+    base: "#2c6c47",
+    body: ["#2f7349", "#398050", "#458b55", "#51975b", "#3c8652"],
+    dark: ["#1b4a3a", "#215441", "#1d4c3c"],
+    light: ["#7ab86c", "#93c577", "#a9d184", "#c4de94", "#6cae67"],
+  },
+];
+
+/* Canopy billows of the giant camphor: deep shadow layer with a low dark
+   skirt, mid layer, and a sunlit front layer. The fork of the limbs stays
+   visible just above the trunk. */
+const CANOPY_BACK: Clump[] = [
+  [-90, -132, 42],
+  [88, -134, 42],
+  [-166, -124, 40],
+  [164, -122, 40],
+  [-248, -128, 34],
+  [248, -126, 34],
+  [-206, -178, 52],
+  [204, -176, 54],
+  [-110, -176, 48],
+  [106, -174, 48],
+  [0, -186, 46],
+  [-150, -232, 62],
+  [146, -230, 62],
+  [-60, -276, 70],
+  [64, -272, 70],
+  [0, -304, 74],
+  [-244, -196, 34],
+  [242, -194, 34],
+];
+
+const CANOPY_MID: Clump[] = [
+  [-140, -246, 60],
+  [134, -244, 60],
+  [-52, -302, 56],
+  [58, -294, 54],
+  [-202, -186, 50],
+  [196, -184, 50],
+  [-110, -206, 44],
+  [104, -204, 44],
+  [-46, -196, 36],
+  [52, -194, 34],
+  [4, -256, 40],
+  [-248, -158, 34],
+  [244, -156, 34],
+  [-94, -166, 40],
+  [98, -164, 40],
+];
+
+const CANOPY_FRONT: Clump[] = [
+  [-134, -266, 42],
+  [86, -288, 40],
+  [-34, -326, 38],
+  [154, -214, 36],
+  [-184, -202, 34],
+  [-74, -244, 34],
+  [36, -246, 32],
+  [184, -206, 28],
+  [-222, -170, 28],
+  [100, -188, 28],
+  [-120, -204, 30],
+  [-10, -292, 34],
+];
+
+/** One billow of foliage: wavy shadow base, leaf dabs lit from upper-left, cap tufts, cool underside. */
+function paintCanopyClump(ctx: Ctx, rng: Rng, cx: number, cy: number, r: number, depth: number) {
+  const pf = CLUMP_PALETTES[depth];
+
+  // irregular rounded silhouette
+  const n = 14;
+  const pts: [number, number][] = [];
+  for (let i = 0; i < n; i++) {
+    const a = (i / n) * Math.PI * 2;
+    const rr = r * range(rng, 0.9, 1.06);
+    pts.push([cx + Math.cos(a) * rr, cy + Math.sin(a) * rr * 0.92]);
+  }
   ctx.save();
-  ctx.translate(x, y);
-  ctx.scale(s, s);
-  const tGrad = ctx.createLinearGradient(-16, 0, 20, 0);
-  tGrad.addColorStop(0, "#8a6647");
-  tGrad.addColorStop(0.45, "#6a4e37");
-  tGrad.addColorStop(1, "#3f2d21");
-  ctx.fillStyle = tGrad;
+  ctx.fillStyle = pf.base;
   ctx.beginPath();
-  ctx.moveTo(-26, 6);
-  ctx.bezierCurveTo(-14, -2, -15, -40, -18, -78);
-  ctx.bezierCurveTo(-20, -112, -14, -140, -10, -168);
-  ctx.lineTo(16, -168);
-  ctx.bezierCurveTo(20, -136, 26, -108, 22, -76);
-  ctx.bezierCurveTo(19, -40, 18, -4, 34, 6);
+  ctx.moveTo((pts[0][0] + pts[n - 1][0]) / 2, (pts[0][1] + pts[n - 1][1]) / 2);
+  for (let i = 0; i < n; i++) {
+    const p = pts[i];
+    const q = pts[(i + 1) % n];
+    ctx.quadraticCurveTo(p[0], p[1], (p[0] + q[0]) / 2, (p[1] + q[1]) / 2);
+  }
   ctx.closePath();
   ctx.fill();
-
-  for (let i = 0; i < 46; i++) {
-    const bx = range(rng, -18, 26);
-    const by = range(rng, -160, 0);
-    curve(
-      ctx,
-      [
-        [bx, by],
-        [bx + range(rng, -4, 4), by - range(rng, 10, 22)],
-        [bx + range(rng, -6, 6), by - range(rng, 22, 42)],
-      ],
-      pick(rng, ["#8f6a4a", "#553c2a", "#3f2c20", "#7a5a3f"]),
-      range(rng, 1.2, 2.6),
-      range(rng, 0.3, 0.65),
-    );
-  }
-  curve(ctx, [[-16, -4], [-20, -70], [-14, -150]], "#c79a6c", 3, 0.4);
-  curve(ctx, [[-8, -120], [-46, -150], [-90, -170]], "#4d3727", 15, 0.95);
-  curve(ctx, [[8, -134], [42, -160], [82, -176]], "#4d3727", 14, 0.95);
-  curve(ctx, [[0, -150], [-12, -190], [-34, -216]], "#553b29", 12, 0.95);
   ctx.restore();
 
-  const blobs: [number, number, number][] = [
-    [-104, -168, 76],
-    [104, -176, 80],
-    [0, -214, 106],
-    [-58, -258, 66],
-    [64, -246, 62],
-    [-150, -128, 46],
-    [152, -134, 48],
-    [12, -146, 82],
-    [-4, -304, 42],
-  ];
-
-  for (const [bx, by, br] of blobs) {
-    ctx.fillStyle = "#1d4834";
-    ctx.beginPath();
-    ctx.arc(x + bx * s, y + by * s, br * s * 0.88, 0, Math.PI * 2);
-    ctx.fill();
-  }
-
-  const palette = ["#173d2d", "#1e4c35", "#275e3f", "#337147", "#418652", "#559b5c", "#70ae68", "#93c47b", "#bedd90"];
-  const crownX = x;
-  const crownY = y - 210 * s;
-  const radiusRef = 210 * s;
-
-  const total = Math.round(2500 * Math.min(1.3, s));
-  for (let i = 0; i < total; i++) {
-    let bi = 0;
-    let best = -1;
-    for (let k = 0; k < blobs.length; k++) {
-      const w = blobs[k][2] * blobs[k][2] * rng();
-      if (w > best) {
-        best = w;
-        bi = k;
-      }
-    }
-    const [bx, by, br] = blobs[bi];
-    const a = rng() * Math.PI * 2;
-    const d = Math.sqrt(rng()) * br;
-    const px = x + (bx + Math.cos(a) * d) * s;
-    const py = y + (by + Math.sin(a) * d * 0.92) * s;
-
-    const dx = (px - crownX) / radiusRef;
-    const dy = (py - crownY) / radiusRef;
-    const lightVal = 0.46 + (-dx * 0.58 - dy * 0.76) * 0.66 + range(rng, -0.16, 0.16);
-    const idx = Math.max(0, Math.min(palette.length - 1, Math.floor(lightVal * palette.length)));
-    const leafColor = idx >= 4 && rng() < 0.22 ? palette[Math.min(palette.length - 1, idx + 1)] : palette[idx];
-
+  // cool shadow mass on the underside (lower-right)
+  const shade = Math.max(4, Math.round(r * 0.12));
+  for (let i = 0; i < shade; i++) {
+    const a = range(rng, -Math.PI * 0.05, Math.PI * 0.62);
+    const d = range(rng, 0.32, 0.76) * r;
     dab(
       ctx,
-      px,
-      py,
-      range(rng, 4.6, 10.5) * s,
-      leafColor,
-      range(rng, 0.72, 0.98),
+      cx + Math.cos(a) * d,
+      cy + Math.sin(a) * d,
+      range(rng, 0.34, 0.5) * r,
+      pick(rng, pf.dark),
+      range(rng, 0.5, 0.76),
+      1,
+      rng() * Math.PI,
+      1.1,
+    );
+  }
+
+  // packed leaf dabs, lit from upper-left
+  const count = Math.round(r * (depth === 0 ? 2.1 : 2.5));
+  for (let i = 0; i < count; i++) {
+    const a = rng() * Math.PI * 2;
+    const d = Math.sqrt(rng()) * r * 0.95;
+    const nx = Math.cos(a) * (d / r);
+    const ny = Math.sin(a) * (d / r) * 0.9;
+    const lit = -nx * 0.55 - ny * 0.78 + range(rng, -0.25, 0.25);
+    let color: string;
+    if (depth === 0) {
+      color = lit > 0.35 && rng() < 0.4 ? pick(rng, pf.body) : rng() < 0.3 ? pick(rng, pf.dark) : pick(rng, pf.body);
+    } else if (depth === 1) {
+      color =
+        lit > 0.26 && rng() < 0.62
+          ? pick(rng, pf.light)
+          : lit < -0.22 && rng() < 0.55
+            ? pick(rng, pf.dark)
+            : pick(rng, pf.body);
+    } else {
+      color =
+        lit > 0.16 && rng() < 0.78
+          ? pick(rng, pf.light)
+          : lit < -0.3 && rng() < 0.5
+            ? pick(rng, pf.dark)
+            : pick(rng, pf.body);
+    }
+    dab(
+      ctx,
+      cx + Math.cos(a) * d,
+      cy + Math.sin(a) * d * 0.9,
+      range(rng, 3.4, 7.4),
+      color,
+      range(rng, 0.7, 0.96),
       2,
       rng() * Math.PI,
       range(rng, 1.15, 1.85),
     );
   }
 
-  for (const [bx, by, br] of blobs) {
-    const count = Math.round(br / 5);
-    for (let k = 0; k < count; k++) {
-      const a = range(rng, -Math.PI, Math.PI);
-      const px = x + (bx + Math.cos(a) * br * 1.0) * s;
-      const py = y + (by + Math.sin(a) * br * 0.9) * s;
-      const upLeft = -Math.cos(a) * 0.55 - Math.sin(a) * 0.8;
-      const c = upLeft > 0.15 ? pick(rng, ["#a9cf86", "#c4de94", "#8dbe78"]) : pick(rng, ["#3a774d", "#2d6242", "#4b8957"]);
-      dab(ctx, px, py, range(rng, 7, 16) * s, c, range(rng, 0.7, 0.95), 2, rng() * Math.PI, range(rng, 1.2, 1.9));
+  // sunlit leaf tufts along the upper-left rim
+  if (depth >= 1) {
+    const caps = Math.round(r * (depth === 2 ? 0.55 : 0.32));
+    for (let i = 0; i < caps; i++) {
+      const a = range(rng, Math.PI * 0.82, Math.PI * 1.88);
+      const rr = r * range(rng, 0.76, 1.02);
+      const tx = cx + Math.cos(a) * rr;
+      const ty = cy + Math.sin(a) * rr * 0.92;
+      const tuft = depth === 2 ? 3 : 2;
+      for (let k = 0; k < tuft; k++) {
+        dab(
+          ctx,
+          tx + range(rng, -5, 5),
+          ty + range(rng, -4, 4),
+          range(rng, 2.2, 4.4),
+          pick(rng, pf.light),
+          range(rng, 0.72, 0.95),
+          2,
+          rng() * Math.PI,
+          range(rng, 1.2, 1.8),
+        );
+      }
     }
   }
 
-  ctx.save();
-  ctx.globalCompositeOperation = "destination-out";
-  const holes: [number, number, number][] = [
-    [-64, -196, 8],
-    [40, -262, 6],
-    [88, -166, 7],
-    [-112, -148, 5],
-  ];
-  for (const [hx, hy, hr] of holes) {
-    ctx.globalAlpha = 0.8;
-    ctx.beginPath();
-    ctx.arc(x + hx * s, y + hy * s, hr * s, 0, Math.PI * 2);
-    ctx.fill();
+  // shadowed lower-right rim separates overlapping billows
+  if (depth >= 1) {
+    const rim = Math.round(r * 0.18);
+    for (let i = 0; i < rim; i++) {
+      const a = range(rng, -0.15, Math.PI * 0.6);
+      const rr = r * range(rng, 0.82, 1.0);
+      dab(
+        ctx,
+        cx + Math.cos(a) * rr,
+        cy + Math.sin(a) * rr * 0.92,
+        range(rng, 3, 5.6),
+        pick(rng, pf.dark),
+        range(rng, 0.5, 0.72),
+        2,
+        rng() * Math.PI,
+        range(rng, 1.2, 1.7),
+      );
+    }
   }
+}
+
+/** Tapered limb from `a` to `b` with a sideways `bulge`, sunlit top edge and shaded underside. */
+function paintBough(
+  ctx: Ctx,
+  rng: Rng,
+  a: [number, number],
+  b: [number, number],
+  bulge: number,
+  w0: number,
+  w1: number,
+) {
+  const dx = b[0] - a[0];
+  const dy = b[1] - a[1];
+  const len = Math.hypot(dx, dy) || 1;
+  const cx = (a[0] + b[0]) / 2 + (-dy / len) * bulge;
+  const cy = (a[1] + b[1]) / 2 + (dx / len) * bulge;
+  const N = 14;
+  const left: [number, number][] = [];
+  const right: [number, number][] = [];
+  for (let i = 0; i <= N; i++) {
+    const t = i / N;
+    const x = (1 - t) * (1 - t) * a[0] + 2 * (1 - t) * t * cx + t * t * b[0];
+    const y = (1 - t) * (1 - t) * a[1] + 2 * (1 - t) * t * cy + t * t * b[1];
+    const tx = 2 * (1 - t) * (cx - a[0]) + 2 * t * (b[0] - cx);
+    const ty = 2 * (1 - t) * (cy - a[1]) + 2 * t * (b[1] - cy);
+    const tl = Math.hypot(tx, ty) || 1;
+    const nx = -ty / tl;
+    const ny = tx / tl;
+    const w = (w0 + (w1 - w0) * t) / 2;
+    left.push([x + nx * w, y + ny * w]);
+    right.push([x - nx * w, y - ny * w]);
+  }
+
+  ctx.save();
+  ctx.beginPath();
+  ctx.moveTo(left[0][0], left[0][1]);
+  for (let i = 1; i <= N; i++) ctx.lineTo(left[i][0], left[i][1]);
+  for (let i = N; i >= 0; i--) ctx.lineTo(right[i][0], right[i][1]);
+  ctx.closePath();
+  ctx.fillStyle = "#4a3425";
+  ctx.fill();
+
+  // sunlit edge toward upper-left, dark underside opposite
+  const edge = (sun: boolean) => {
+    ctx.beginPath();
+    for (let i = 0; i <= N; i++) {
+      const p = left[i];
+      const q = right[i];
+      const pSun = p[0] + p[1] < q[0] + q[1];
+      const pt = sun === pSun ? p : q;
+      if (i === 0) ctx.moveTo(pt[0], pt[1]);
+      else ctx.lineTo(pt[0], pt[1]);
+    }
+    ctx.stroke();
+  };
+  ctx.lineCap = "round";
+  ctx.lineJoin = "round";
+  ctx.strokeStyle = "#a67b54";
+  ctx.lineWidth = 2.4;
+  edge(true);
+  ctx.strokeStyle = "#2c1f17";
+  ctx.lineWidth = 3;
+  edge(false);
   ctx.restore();
 
-  for (let i = 0; i < 42; i++) {
-    const a = range(rng, Math.PI * 0.95, Math.PI * 1.75);
-    const rr = range(rng, 0.72, 0.98);
+  // bark ticks along the limb
+  for (let i = 0; i < 4; i++) {
+    const t = range(rng, 0.15, 0.85);
+    const x = (1 - t) * (1 - t) * a[0] + 2 * (1 - t) * t * cx + t * t * b[0];
+    const y = (1 - t) * (1 - t) * a[1] + 2 * (1 - t) * t * cy + t * t * b[1];
+    curve(
+      ctx,
+      [
+        [x - 2, y - 2],
+        [x + range(rng, -4, 4), y + range(rng, 2, 5)],
+      ],
+      "#33241a",
+      range(rng, 0.8, 1.6),
+      0.55,
+    );
+  }
+}
+
+function paintBigTree(ctx: Ctx, rng: Rng, x: number, y: number, s: number) {
+  for (let i = 0; i < 18; i++) {
+    dab(ctx, x + range(rng, -86, 86) * s, y + range(rng, -4, 12) * s, range(rng, 30, 64) * s, "#153d29", 0.2, 0, 0, 2.2);
+  }
+
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.scale(s, s);
+
+  /* ---------------- trunk with buttress roots ---------------- */
+  ctx.save();
+  ctx.scale(1.24, 1);
+  const tGrad = ctx.createLinearGradient(-34, 0, 30, 0);
+  tGrad.addColorStop(0, "#9a7350");
+  tGrad.addColorStop(0.35, "#775639");
+  tGrad.addColorStop(0.72, "#573d2a");
+  tGrad.addColorStop(1, "#39281d");
+  ctx.fillStyle = tGrad;
+  ctx.beginPath();
+  ctx.moveTo(-46, 8);
+  ctx.bezierCurveTo(-30, 2, -22, -14, -24, -44);
+  ctx.bezierCurveTo(-27, -84, -24, -118, -19, -150);
+  ctx.lineTo(-21, -178);
+  ctx.lineTo(23, -178);
+  ctx.lineTo(21, -146);
+  ctx.bezierCurveTo(27, -112, 31, -78, 27, -42);
+  ctx.bezierCurveTo(25, -14, 34, 0, 54, 8);
+  ctx.closePath();
+  ctx.fill();
+
+  for (let i = 0; i < 70; i++) {
+    const bx = range(rng, -20, 26);
+    const by = range(rng, -176, 0);
+    curve(
+      ctx,
+      [
+        [bx, by],
+        [bx + range(rng, -4, 4), by - range(rng, 12, 24)],
+        [bx + range(rng, -6, 6), by - range(rng, 26, 48)],
+      ],
+      pick(rng, ["#a17a53", "#7a5a3e", "#3d2b1f", "#5a402c", "#c09062"]),
+      range(rng, 1.2, 2.8),
+      range(rng, 0.28, 0.62),
+    );
+  }
+  // knots
+  for (const [kx, ky, kr] of [
+    [-6, -74, 4.4],
+    [10, -112, 3.6],
+    [-11, -36, 3.8],
+  ] as [number, number, number][]) {
+    ctx.fillStyle = "#3a2a1e";
+    ctx.beginPath();
+    ctx.ellipse(kx, ky, kr, kr * 1.5, 0.12, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = "#261a13";
+    ctx.beginPath();
+    ctx.ellipse(kx + 0.5, ky + 0.6, kr * 0.5, kr * 0.8, 0.12, 0, Math.PI * 2);
+    ctx.fill();
+    curve(ctx, [[kx - kr * 0.6, ky - kr * 0.9], [kx - kr * 0.2, ky - kr * 1.35]], "#a67c54", 1.2, 0.45);
+  }
+  curve(ctx, [[-23, 0], [-26, -70], [-19, -160]], "#d2a473", 3.4, 0.55);
+  curve(ctx, [[26, -6], [27, -80], [20, -160]], "#2e2017", 5, 0.5);
+  // moss tufts hugging the roots
+  const moss = ["#4e8a5a", "#63a065", "#3f7a52", "#7fb271", "#356e4c"];
+  for (let i = 0; i < 26; i++) {
     dab(
       ctx,
-      x + (-20 + Math.cos(a) * 150 * rr) * s,
-      y + (-250 + Math.sin(a) * 92 * rr) * s,
-      range(rng, 5, 11) * s,
-      pick(rng, ["#d9eba6", "#c7e295", "#edf5c0"]),
+      range(rng, -42, 8),
+      range(rng, -22, 6),
+      range(rng, 3.4, 7.2),
+      pick(rng, moss),
+      range(rng, 0.5, 0.85),
+      2,
+      rng() * Math.PI,
+      range(rng, 1.2, 1.8),
+    );
+  }
+  for (let i = 0; i < 12; i++) {
+    dab(
+      ctx,
+      range(rng, 20, 48),
+      range(rng, -4, 8),
+      range(rng, 3.2, 6.4),
+      pick(rng, moss),
+      range(rng, 0.5, 0.85),
+      2,
+      rng() * Math.PI,
+      range(rng, 1.2, 1.8),
+    );
+  }
+
+  ctx.restore();
+
+  /* ---------------- canopy: back shadow -> limbs -> mid -> sunlit front ---------------- */
+  for (const c of CANOPY_BACK) paintCanopyClump(ctx, rng, c[0], c[1], c[2], 0);
+
+  paintBough(ctx, rng, [-8, -134], [-146, -200], 14, 21, 7);
+  paintBough(ctx, rng, [10, -132], [148, -194], -14, 20, 7);
+  paintBough(ctx, rng, [-2, -150], [-24, -272], 8, 15, 4);
+  paintBough(ctx, rng, [-78, -172], [-132, -228], 8, 9, 3);
+  paintBough(ctx, rng, [80, -168], [136, -220], -8, 9, 3);
+  paintBough(ctx, rng, [-14, -214], [-58, -262], 6, 8, 3);
+  paintBough(ctx, rng, [10, -212], [54, -258], -6, 8, 3);
+
+  for (const c of CANOPY_MID) paintCanopyClump(ctx, rng, c[0], c[1], c[2], 1);
+  for (const c of CANOPY_FRONT) paintCanopyClump(ctx, rng, c[0], c[1], c[2], 2);
+
+  // sunlit leaf flecks along the top-left silhouette
+  for (let i = 0; i < 26; i++) {
+    const a = range(rng, Math.PI * 0.9, Math.PI * 1.62);
+    const rr = range(rng, 0.94, 1.04);
+    dab(
+      ctx,
+      -10 + Math.cos(a) * 272 * rr,
+      -226 + Math.sin(a) * 140 * rr,
+      range(rng, 3, 6),
+      pick(rng, ["#d9eba6", "#c7e295", "#edf5c0", "#9fcd80"]),
       range(rng, 0.55, 0.9),
       2,
       rng() * Math.PI,
       range(rng, 1.3, 2),
     );
   }
+  // a few loose leaf flecks off the crown
+  for (let i = 0; i < 7; i++) {
+    dab(
+      ctx,
+      range(rng, -294, -140),
+      range(rng, -318, -168),
+      range(rng, 2.2, 3.6),
+      pick(rng, ["#c7e295", "#a9d184", "#e2f0b4"]),
+      range(rng, 0.55, 0.85),
+      2,
+      rng() * Math.PI,
+      range(rng, 1.4, 2),
+    );
+  }
+  ctx.restore();
 }
 
 /* ------------------------------------------------------------------ */
@@ -1105,14 +1394,13 @@ export function paintHeroLand(ctx: Ctx) {
   paintTreeClump(ctx, rng, 1560, heroTrackY(1560) - 44, 44, false);
   paintTreeClump(ctx, rng, 1626, heroTrackY(1626) - 36, 34, true);
 
-  paintPoles(ctx);
-  paintStation(ctx, rng);
-
-  // big camphor tree on the right hill (base sits above the railway)
-  const treeX = 1400;
+  // giant camphor behind the station, dome fully inside the frame
+  const treeX = 1268;
   const treeY = heroTrackY(treeX) - 34;
-  paintBigTree(ctx, rng, treeX, treeY, 1.34);
+  paintBigTree(ctx, rng, treeX, treeY, 1.2);
 
+  paintStation(ctx, rng);
+  paintPoles(ctx);
   paintTrack(ctx, rng);
   paintForeground(ctx, rng);
 }
