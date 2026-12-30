@@ -534,6 +534,8 @@ const CANOPY_FRONT: Clump[] = [
   [100, -188, 28],
   [-120, -204, 30],
   [-10, -292, 34],
+  [-6, -200, 28],
+  [24, -202, 26],
 ];
 
 /** One billow of foliage: wavy shadow base, leaf dabs lit from upper-left, cap tufts, cool underside. */
@@ -702,7 +704,7 @@ function paintBough(
   for (let i = 1; i <= N; i++) ctx.lineTo(left[i][0], left[i][1]);
   for (let i = N; i >= 0; i--) ctx.lineTo(right[i][0], right[i][1]);
   ctx.closePath();
-  ctx.fillStyle = "#4a3425";
+  ctx.fillStyle = "#41352a";
   ctx.fill();
 
   // sunlit edge toward upper-left, dark underside opposite
@@ -720,16 +722,19 @@ function paintBough(
   };
   ctx.lineCap = "round";
   ctx.lineJoin = "round";
-  ctx.strokeStyle = "#a67b54";
-  ctx.lineWidth = 2.4;
+  ctx.strokeStyle = "#9a7d5a";
+  ctx.lineWidth = 1.6;
+  ctx.globalAlpha = 0.65;
   edge(true);
-  ctx.strokeStyle = "#2c1f17";
-  ctx.lineWidth = 3;
+  ctx.globalAlpha = 0.75;
+  ctx.strokeStyle = "#1f1813";
+  ctx.lineWidth = 2.2;
   edge(false);
+  ctx.globalAlpha = 1;
   ctx.restore();
 
   // bark ticks along the limb
-  for (let i = 0; i < 4; i++) {
+  for (let i = 0; i < 3; i++) {
     const t = range(rng, 0.15, 0.85);
     const x = (1 - t) * (1 - t) * a[0] + 2 * (1 - t) * t * cx + t * t * b[0];
     const y = (1 - t) * (1 - t) * a[1] + 2 * (1 - t) * t * cy + t * t * b[1];
@@ -746,6 +751,38 @@ function paintBough(
   }
 }
 
+/** A few leaf dabs climbing over a limb so the branch sits inside the canopy. */
+function dressBough(
+  ctx: Ctx,
+  rng: Rng,
+  a: [number, number],
+  b: [number, number],
+  bulge: number,
+) {
+  const dx = b[0] - a[0];
+  const dy = b[1] - a[1];
+  const len = Math.hypot(dx, dy) || 1;
+  const cx = (a[0] + b[0]) / 2 + (-dy / len) * bulge;
+  const cy = (a[1] + b[1]) / 2 + (dx / len) * bulge;
+  const palette = ["#2b6c49", "#34794c", "#418652", "#4f9558", "#5ba361", "#3a7c4f"];
+  for (let i = 0; i < 20; i++) {
+    const t = range(rng, 0.32, 1);
+    const px = (1 - t) * (1 - t) * a[0] + 2 * (1 - t) * t * cx + t * t * b[0];
+    const py = (1 - t) * (1 - t) * a[1] + 2 * (1 - t) * t * cy + t * t * b[1];
+    dab(
+      ctx,
+      px + range(rng, -10, 10),
+      py + range(rng, -12, 8),
+      range(rng, 4.5, 9),
+      pick(rng, palette),
+      range(rng, 0.78, 0.96),
+      2,
+      rng() * Math.PI,
+      range(rng, 1.2, 1.8),
+    );
+  }
+}
+
 function paintBigTree(ctx: Ctx, rng: Rng, x: number, y: number, s: number) {
   for (let i = 0; i < 18; i++) {
     dab(ctx, x + range(rng, -86, 86) * s, y + range(rng, -4, 12) * s, range(rng, 30, 64) * s, "#153d29", 0.2, 0, 0, 2.2);
@@ -755,103 +792,242 @@ function paintBigTree(ctx: Ctx, rng: Rng, x: number, y: number, s: number) {
   ctx.translate(x, y);
   ctx.scale(s, s);
 
-  /* ---------------- trunk with buttress roots ---------------- */
-  ctx.save();
-  ctx.scale(1.24, 1);
-  const tGrad = ctx.createLinearGradient(-34, 0, 30, 0);
-  tGrad.addColorStop(0, "#9a7350");
-  tGrad.addColorStop(0.35, "#775639");
-  tGrad.addColorStop(0.72, "#573d2a");
-  tGrad.addColorStop(1, "#39281d");
-  ctx.fillStyle = tGrad;
+  /* ---------------- canopy shadow mass, then mid layer ---------------- */
+  for (const c of CANOPY_BACK) paintCanopyClump(ctx, rng, c[0], c[1], c[2], 0);
+  for (const c of CANOPY_MID) paintCanopyClump(ctx, rng, c[0], c[1], c[2], 1);
+
+  /* ---------------- gnarled limbs sweeping through the foliage ---------------- */
+  const limbs: { a: [number, number]; b: [number, number]; bulge: number; w0: number; w1: number }[] = [
+    { a: [-24, -112], b: [-172, -196], bulge: 34, w0: 20, w1: 2 },
+    { a: [26, -110], b: [176, -188], bulge: -34, w0: 19, w1: 2 },
+    { a: [-10, -140], b: [-72, -262], bulge: 16, w0: 14, w1: 2 },
+    { a: [12, -140], b: [56, -268], bulge: -14, w0: 13, w1: 2 },
+    { a: [-96, -160], b: [-142, -226], bulge: 10, w0: 6, w1: 1.5 },
+    { a: [102, -158], b: [150, -222], bulge: -10, w0: 6, w1: 1.5 },
+  ];
+  for (const limb of limbs) paintBough(ctx, rng, limb.a, limb.b, limb.bulge, limb.w0, limb.w1);
+  for (const limb of limbs) dressBough(ctx, rng, limb.a, limb.b, limb.bulge);
+
+  /* ---------------- trunk: gnarled camphor with buttress roots ---------------- */
+  ctx.fillStyle = "rgba(14, 38, 29, 0.45)";
   ctx.beginPath();
-  ctx.moveTo(-46, 8);
-  ctx.bezierCurveTo(-30, 2, -22, -14, -24, -44);
-  ctx.bezierCurveTo(-27, -84, -24, -118, -19, -150);
-  ctx.lineTo(-21, -178);
-  ctx.lineTo(23, -178);
-  ctx.lineTo(21, -146);
-  ctx.bezierCurveTo(27, -112, 31, -78, 27, -42);
-  ctx.bezierCurveTo(25, -14, 34, 0, 54, 8);
-  ctx.closePath();
+  ctx.ellipse(6, 14, 104, 15, 0, 0, Math.PI * 2);
   ctx.fill();
 
-  for (let i = 0; i < 70; i++) {
-    const bx = range(rng, -20, 26);
-    const by = range(rng, -176, 0);
+  const trunk = new Path2D();
+  trunk.moveTo(-46, 12);
+  trunk.bezierCurveTo(-56, 8, -52, -2, -44, -10);
+  trunk.bezierCurveTo(-40, -20, -40, -34, -40, -48);
+  trunk.bezierCurveTo(-40, -66, -36, -80, -33, -96);
+  trunk.bezierCurveTo(-30, -114, -26, -132, -23, -150);
+  trunk.bezierCurveTo(-21, -164, -19, -178, -18, -196);
+  trunk.lineTo(26, -196);
+  trunk.bezierCurveTo(27, -178, 31, -160, 35, -144);
+  trunk.bezierCurveTo(39, -124, 44, -106, 47, -88);
+  trunk.bezierCurveTo(50, -72, 52, -54, 54, -38);
+  trunk.bezierCurveTo(55, -22, 60, -8, 68, 0);
+  trunk.bezierCurveTo(76, 5, 84, 9, 88, 14);
+  trunk.lineTo(72, 18);
+  trunk.bezierCurveTo(56, 18, 44, 16, 32, 18);
+  trunk.bezierCurveTo(16, 20, -4, 18, -20, 18);
+  trunk.bezierCurveTo(-30, 17, -40, 15, -46, 12);
+  trunk.closePath();
+
+  // main volume: warm sun side left, deep cool umber shade right
+  const tGrad = ctx.createLinearGradient(-76, 0, 96, 0);
+  tGrad.addColorStop(0, "#8d6e4d");
+  tGrad.addColorStop(0.14, "#74593d");
+  tGrad.addColorStop(0.38, "#584330");
+  tGrad.addColorStop(0.64, "#3f3227");
+  tGrad.addColorStop(0.86, "#2c2620");
+  tGrad.addColorStop(1, "#201d19");
+  ctx.fillStyle = tGrad;
+  ctx.fill(trunk);
+
+  // buttress root toes curling forward onto the ground
+  paintBough(ctx, rng, [-34, 2], [-96, 14], 8, 26, 6);
+  paintBough(ctx, rng, [26, 2], [94, 13], -8, 25, 6);
+  paintBough(ctx, rng, [-25, -4], [-72, 12], 4, 18, 5);
+  paintBough(ctx, rng, [45, -4], [84, 11], -4, 16, 4);
+  paintBough(ctx, rng, [-8, 8], [-42, 21], 3, 15, 4);
+  paintBough(ctx, rng, [10, 8], [44, 20], -3, 14, 4);
+
+  ctx.save();
+  ctx.clip(trunk);
+
+  // cool canopy shade falling from the crown
+  const crownShade = ctx.createLinearGradient(0, -184, 0, -102);
+  crownShade.addColorStop(0, "rgba(11, 34, 28, 0.84)");
+  crownShade.addColorStop(0.55, "rgba(13, 38, 31, 0.36)");
+  crownShade.addColorStop(1, "rgba(13, 38, 31, 0)");
+  ctx.fillStyle = crownShade;
+  ctx.fillRect(-110, -184, 220, 84);
+  // ground bounce at the foot
+  const foot = ctx.createLinearGradient(0, 22, 0, -18);
+  foot.addColorStop(0, "rgba(112, 144, 90, 0.22)");
+  foot.addColorStop(1, "rgba(112, 144, 90, 0)");
+  ctx.fillStyle = foot;
+  ctx.fillRect(-110, -18, 220, 42);
+
+  // fluted bark ridges flowing down the taper (x: base -> waist -> top)
+  const ridge = (xb: number, xw: number, xt: number, color: string, width: number, alpha: number, wobble: number) => {
+    const ys = [10, -18, -50, -84, -116, -146, -178];
+    const pts: [number, number][] = [];
+    for (let k = 0; k < ys.length; k++) {
+      const t = k / (ys.length - 1);
+      const w = t < 0.45 ? t / 0.45 : (t - 0.45) / 0.55;
+      const x = t < 0.45 ? xb + (xw - xb) * w : xw + (xt - xw) * w;
+      pts.push([x + range(rng, -wobble, wobble), ys[k]]);
+    }
+    curve(ctx, pts, color, width, alpha);
+  };
+  // deep ravines
+  ridge(-46, -34, -15, "#231b15", 4.2, 0.55, 2);
+  ridge(-30, -20, -9, "#1f1813", 4, 0.5, 2);
+  ridge(-14, -6, -2, "#241c16", 4.2, 0.5, 1.8);
+  ridge(2, 6, 6, "#1d1713", 4, 0.55, 1.8);
+  ridge(16, 18, 13, "#1a1512", 4.4, 0.58, 1.9);
+  ridge(30, 32, 18, "#181411", 5, 0.55, 2);
+  ridge(44, 42, 22, "#191512", 5, 0.55, 2);
+  ridge(54, 50, 24, "#1a1512", 4.6, 0.5, 1.8);
+  // mid warm ridges
+  ridge(-38, -27, -12, "#9b7651", 2.4, 0.5, 1.6);
+  ridge(-20, -12, -4, "#7f6042", 2.8, 0.5, 1.6);
+  ridge(10, 12, 10, "#493729", 3, 0.48, 1.8);
+  ridge(24, 26, 15, "#3e3025", 3, 0.48, 1.8);
+  ridge(38, 37, 20, "#3a2d23", 2.6, 0.45, 1.8);
+  // sunlit ridges on the left
+  ridge(-42, -30, -14, "#c49a68", 2.6, 0.5, 1.8);
+  ridge(-34, -24, -10, "#a37c54", 3.6, 0.55, 1.9);
+  ridge(-24, -15, -5, "#d3ab78", 2, 0.48, 1.6);
+
+  // bark breaks and short cracks crossing the ridges
+  for (let i = 0; i < 34; i++) {
+    const y = range(rng, -176, 6);
+    const frac = Math.min(1, Math.abs(y) / 180);
+    const half = 32 - frac * 12;
+    const x = range(rng, -half, half + 8);
+    const len = range(rng, 5, 15);
     curve(
       ctx,
       [
-        [bx, by],
-        [bx + range(rng, -4, 4), by - range(rng, 12, 24)],
-        [bx + range(rng, -6, 6), by - range(rng, 26, 48)],
+        [x, y],
+        [x + len * 0.5, y + range(rng, -2, 2)],
+        [x + len, y + range(rng, -3, 3)],
       ],
-      pick(rng, ["#a17a53", "#7a5a3e", "#3d2b1f", "#5a402c", "#c09062"]),
-      range(rng, 1.2, 2.8),
-      range(rng, 0.28, 0.62),
-    );
-  }
-  // knots
-  for (const [kx, ky, kr] of [
-    [-6, -74, 4.4],
-    [10, -112, 3.6],
-    [-11, -36, 3.8],
-  ] as [number, number, number][]) {
-    ctx.fillStyle = "#3a2a1e";
-    ctx.beginPath();
-    ctx.ellipse(kx, ky, kr, kr * 1.5, 0.12, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.fillStyle = "#261a13";
-    ctx.beginPath();
-    ctx.ellipse(kx + 0.5, ky + 0.6, kr * 0.5, kr * 0.8, 0.12, 0, Math.PI * 2);
-    ctx.fill();
-    curve(ctx, [[kx - kr * 0.6, ky - kr * 0.9], [kx - kr * 0.2, ky - kr * 1.35]], "#a67c54", 1.2, 0.45);
-  }
-  curve(ctx, [[-23, 0], [-26, -70], [-19, -160]], "#d2a473", 3.4, 0.55);
-  curve(ctx, [[26, -6], [27, -80], [20, -160]], "#2e2017", 5, 0.5);
-  // moss tufts hugging the roots
-  const moss = ["#4e8a5a", "#63a065", "#3f7a52", "#7fb271", "#356e4c"];
-  for (let i = 0; i < 26; i++) {
-    dab(
-      ctx,
-      range(rng, -42, 8),
-      range(rng, -22, 6),
-      range(rng, 3.4, 7.2),
-      pick(rng, moss),
-      range(rng, 0.5, 0.85),
-      2,
-      rng() * Math.PI,
-      range(rng, 1.2, 1.8),
-    );
-  }
-  for (let i = 0; i < 12; i++) {
-    dab(
-      ctx,
-      range(rng, 20, 48),
-      range(rng, -4, 8),
-      range(rng, 3.2, 6.4),
-      pick(rng, moss),
-      range(rng, 0.5, 0.85),
-      2,
-      rng() * Math.PI,
-      range(rng, 1.2, 1.8),
+      pick(rng, ["#211a15", "#2c221b", "#6f563d", "#8f6f4c"]),
+      range(rng, 0.8, 1.8),
+      range(rng, 0.25, 0.55),
     );
   }
 
+  // dappled sunlight slipping through the leaves
+  const sunSpots: [number, number, number, number][] = [
+    [-16, -34, 17, 0.3],
+    [-8, -74, 15, 0.25],
+    [-18, -108, 13, 0.26],
+    [-2, -22, 12, 0.2],
+    [-10, -142, 10, 0.2],
+    [6, -58, 11, 0.15],
+  ];
+  for (const [px, py, pr, alpha] of sunSpots) {
+    dab(ctx, px, py, pr, "#e9bf85", alpha, 1, -0.35, 0.58);
+    dab(ctx, px - pr * 0.18, py - pr * 0.2, pr * 0.5, "#f6d8a6", alpha * 0.85, 0, -0.35, 0.8);
+  }
+
+  // hollow knot with a raised bark lip
+  ctx.fillStyle = "#221a14";
+  ctx.beginPath();
+  ctx.ellipse(-12, -106, 5.2, 7, 0.08, 0, Math.PI * 2);
+  ctx.fill();
+  dab(ctx, -12, -105, 4, "#120f0c", 0.75, 0, 0, 1.15);
+  curve(ctx, [[-15, -110], [-12, -112.5], [-9, -111]], "#7d5f42", 1.3, 0.5);
+  curve(ctx, [[-8, -103], [-10, -100.5], [-14, -100]], "#5c4632", 1.1, 0.45);
+  curve(ctx, [[-17, -108], [-14, -112.5], [-9, -113], [-6, -109]], "#a17c55", 1.5, 0.45);
+  curve(ctx, [[-6, -105], [-7, -100], [-11, -98], [-15, -99.5]], "#221a14", 2, 0.5);
+
+  // small burls
+  for (const [bx, by, br] of [
+    [-28, -58, 5],
+    [30, -132, 4],
+  ] as [number, number, number][]) {
+    ctx.save();
+    ctx.globalAlpha = 0.5;
+    ctx.strokeStyle = "#2a201a";
+    ctx.lineWidth = 1.3;
+    ctx.beginPath();
+    ctx.ellipse(bx, by, br, br * 1.6, 0.1, 0.4, Math.PI * 2.4);
+    ctx.stroke();
+    ctx.globalAlpha = 0.35;
+    ctx.strokeStyle = "#8a6a49";
+    ctx.beginPath();
+    ctx.ellipse(bx - 1, by - 2, br * 0.55, br * 0.9, 0.1, Math.PI * 0.9, Math.PI * 1.9);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  // moss mats on the shaded side and in the root crotches
+  const moss = ["#3f6f4a", "#4f8354", "#63965c", "#7aa868"];
+  for (const [mx, my, mr, n] of [
+    [48, -8, 22, 16],
+    [78, 8, 17, 9],
+    [-38, 6, 14, 8],
+    [32, -44, 12, 7],
+    [2, -150, 12, 6],
+  ] as [number, number, number, number][]) {
+    for (let i = 0; i < n; i++) {
+      const a = rng() * Math.PI * 2;
+      const d = Math.sqrt(rng());
+      dab(
+        ctx,
+        mx + Math.cos(a) * mr * d,
+        my + Math.sin(a) * mr * d * 0.6,
+        range(rng, 2.4, 5.2),
+        pick(rng, moss),
+        range(rng, 0.45, 0.8),
+        2,
+        rng() * Math.PI,
+        range(rng, 1.2, 1.8),
+      );
+    }
+  }
   ctx.restore();
 
-  /* ---------------- canopy: back shadow -> limbs -> mid -> sunlit front ---------------- */
-  for (const c of CANOPY_BACK) paintCanopyClump(ctx, rng, c[0], c[1], c[2], 0);
+  // sunlit left rim and cool shaded right rim (broken along the contour)
+  curve(ctx, [[-44, 10], [-42, -8], [-39, -32]], "#e2b883", 2.2, 0.5);
+  curve(ctx, [[-38, -48], [-36, -78], [-32, -110]], "#d8ac79", 2, 0.45);
+  curve(ctx, [[-25, -136], [-20, -168], [-17, -190]], "#a67e54", 1.8, 0.4);
+  curve(ctx, [[66, 2], [58, -14], [55, -34]], "#151915", 2.8, 0.55);
+  curve(ctx, [[52, -48], [46, -80], [41, -112]], "#161a17", 2.4, 0.5);
 
-  paintBough(ctx, rng, [-8, -134], [-146, -200], 14, 21, 7);
-  paintBough(ctx, rng, [10, -132], [148, -194], -14, 20, 7);
-  paintBough(ctx, rng, [-2, -150], [-24, -272], 8, 15, 4);
-  paintBough(ctx, rng, [-78, -172], [-132, -228], 8, 9, 3);
-  paintBough(ctx, rng, [80, -168], [136, -220], -8, 9, 3);
-  paintBough(ctx, rng, [-14, -214], [-58, -262], 6, 8, 3);
-  paintBough(ctx, rng, [10, -212], [54, -258], -6, 8, 3);
+  // grass tufts softening the foot of the trunk
+  const tufts: [number, number, number, number][] = [
+    [-88, 16, 18, -8],
+    [-64, 18, 22, -4],
+    [-42, 20, 18, 3],
+    [-18, 22, 20, -6],
+    [8, 23, 22, 4],
+    [34, 21, 18, -3],
+    [60, 19, 20, 5],
+    [86, 17, 22, 8],
+    [100, 15, 16, 6],
+  ];
+  for (const [gx, gy, len, lean] of tufts) {
+    for (let k = 0; k < 3; k++) {
+      blade(
+        ctx,
+        gx + range(rng, -8, 8),
+        gy + range(rng, -2, 3),
+        len * range(rng, 0.7, 1.2),
+        lean + range(rng, -8, 8),
+        pick(rng, ["#2f6647", "#3d7a52", "#4c8a5b", "#256044"]),
+        range(rng, 1.6, 2.6),
+        0.9,
+      );
+    }
+  }
 
-  for (const c of CANOPY_MID) paintCanopyClump(ctx, rng, c[0], c[1], c[2], 1);
+  /* ---------------- sunlit front clumps ---------------- */
   for (const c of CANOPY_FRONT) paintCanopyClump(ctx, rng, c[0], c[1], c[2], 2);
 
   // sunlit leaf flecks along the top-left silhouette
