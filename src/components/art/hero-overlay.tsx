@@ -113,7 +113,7 @@ function Crow({
           <g transform="translate(1 -2) rotate(-16)">
             <g className="hero-bird-wing hero-bird-wing--far" opacity={wingOpacity}>
               <path
-                d="M 0 0 C -3 -11, -9 -23, -27 -36 C -26 -29, -24 -24, -26 -21 C -21 -17, -19 -12, -21 -9 C -16 -7, -13 -3, -12 0 C -8 3, -3 3, 0 0 Z"
+                d="M 0 0 C -3 -11, -9 -23, -27 -36 C -26 -29, -24 -24, -26 -21 C -21 -17, -19 -12, -21 -9 C -16 -7, -13 -3, -12 -1 C -8 -0.2, -3 -0.2, 0 0 Z"
                 fill="#1c2227"
                 stroke="#11161a"
                 strokeWidth="0.7"
@@ -173,7 +173,7 @@ function Crow({
           <g transform="translate(2 -3)">
             <g className="hero-bird-wing" opacity={wingOpacity}>
               <path
-                d="M 0 0 C -2 -14, -12 -28, -34 -44 C -33 -36, -31 -30, -34 -26 C -28 -22, -26 -16, -28 -12 C -22 -10, -18 -6, -17 -1 C -12 3, -4 3, 0 0 Z"
+                d="M 0 0 C -2 -14, -12 -28, -34 -44 C -33 -36, -31 -30, -34 -26 C -28 -22, -26 -16, -28 -12 C -22 -10, -18 -6, -17 -1 C -12 -0.2, -4 -0.2, 0 0 Z"
                 fill="#252d34"
                 stroke="#11161a"
                 strokeWidth="0.7"
