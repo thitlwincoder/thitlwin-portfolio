@@ -1,5 +1,33 @@
 import type { SceneProps } from "@/components/art/scenes";
 
+export type CrowConfig = {
+  x: number;
+  y: number;
+  s: number;
+  speed: number;
+  flap: number;
+  perched: boolean;
+  range: { x0: number; x1: number; y0: number; y1: number };
+};
+
+/* Independent crows: two start perched in the canopy, two are already aloft.
+   Each one wanders on its own random arcs and settles in the tree now and then. */
+export const CROWS: CrowConfig[] = [
+  { x: 1047, y: 332, s: 0.85, speed: 58, flap: 0.32, perched: true, range: { x0: 420, x1: 1560, y0: 108, y1: 440 } },
+  { x: 1227, y: 178, s: 0.95, speed: 66, flap: 0.3, perched: true, range: { x0: 360, x1: 1560, y0: 100, y1: 360 } },
+  { x: 870, y: 168, s: 0.78, speed: 74, flap: 0.26, perched: false, range: { x0: 460, x1: 1520, y0: 112, y1: 400 } },
+  { x: 1090, y: 124, s: 0.66, speed: 84, flap: 0.24, perched: false, range: { x0: 560, x1: 1580, y0: 96, y1: 320 } },
+];
+
+/* Landing places along the top-left silhouette of the camphor canopy. */
+export const CROW_PERCHES: [number, number][] = [
+  [1047, 332],
+  [1107, 246],
+  [1227, 178],
+  [1371, 220],
+  [1010, 372],
+];
+
 function Puff({ x, y, s = 1 }: { x: number; y: number; s?: number }) {
   return (
     <g transform={`translate(${x} ${y}) scale(${s})`}>
@@ -34,8 +62,101 @@ function Flutter({ x, y, s = 1, tone = "#f2d27a" }: { x: number; y: number; s?: 
 }
 
 /**
+ * Anime-style crow: charcoal plumage with a blue-violet sheen, heavy grey
+ * beak, amber eye and a fan tail. Both wings pivot at their bottom-right
+ * corner (the shoulder); the static upstroke is the default pose. When
+ * perched (GSAP), the wings fade out and a folded-wing patch takes over.
+ */
+function Crow({ x, y, s = 1, perched = false }: { x: number; y: number; s?: number; perched?: boolean }) {
+  const wingOpacity = perched ? 0 : 1;
+  const foldOpacity = perched ? 1 : 0;
+  return (
+    <g className="hero-crow">
+      <g transform={`translate(${x} ${y}) scale(${s})`}>
+        <g className="hero-crow-body" transform={perched ? "rotate(-16)" : undefined}>
+          {/* far wing, spread slightly apart */}
+          <g transform="translate(1 -2) rotate(-16)">
+            <g className="hero-bird-wing hero-bird-wing--far" opacity={wingOpacity}>
+              <path
+                d="M 0 0 C -3 -11, -9 -23, -27 -36 C -26 -29, -24 -24, -26 -21 C -21 -17, -19 -12, -21 -9 C -16 -7, -13 -3, -12 0 C -8 3, -3 3, 0 0 Z"
+                fill="#1c2227"
+                stroke="#11161a"
+                strokeWidth="0.7"
+                strokeOpacity="0.6"
+              />
+            </g>
+          </g>
+          {/* fan tail */}
+          <path
+            d="M -14 0 L -44 -9 C -48 -6, -49 -2, -48 1 C -49 4, -47 8, -44 10 L -14 4 Z"
+            fill="#1d2328"
+            stroke="#11161a"
+            strokeWidth="0.7"
+            strokeOpacity="0.55"
+          />
+          <path d="M -20 2 L -45 -2 M -20 3 L -46 3 M -20 4 L -45 8" stroke="#394652" strokeWidth="0.8" strokeOpacity="0.6" />
+          {/* body */}
+          <path
+            d="M -16 2 C -12 -7, 2 -12, 14 -10 C 21 -9, 26 -4, 27 1 C 24 7, 13 11, 2 10 C -8 9, -13 6, -16 2 Z"
+            fill="#222930"
+            stroke="#11161a"
+            strokeWidth="0.7"
+            strokeOpacity="0.55"
+          />
+          {/* blue-violet sheen on the back and breast */}
+          <path d="M -10 -3 C -3 -9, 8 -10, 17 -7 C 8 -7, -3 -5, -10 -3 Z" fill="#4b5d72" opacity="0.7" />
+          <path d="M -10 6 C 0 9, 12 8, 21 3 C 12 5, 0 6, -10 6 Z" fill="#33414f" opacity="0.75" />
+          {/* folded wing (perched only) */}
+          <path
+            className="hero-crow-fold"
+            d="M -10 -4 C -4 -10, 8 -10, 18 -6 C 9 -2, -2 2, -14 5 C -9 2, -8 0, -10 -4 Z"
+            fill="#1b2227"
+            stroke="#11161a"
+            strokeWidth="0.7"
+            strokeOpacity="0.5"
+            opacity={foldOpacity}
+          />
+          <path
+            className="hero-crow-fold"
+            d="M -4 -4 C 2 -6, 9 -6, 14 -4 M -7 -1 C -1 -2, 5 -2, 9 -1"
+            stroke="#44525f"
+            strokeWidth="0.8"
+            strokeOpacity="0.6"
+            fill="none"
+            opacity={foldOpacity}
+          />
+          {/* head + throat feathers */}
+          <circle cx="22" cy="-4" r="7.2" fill="#222930" stroke="#11161a" strokeWidth="0.7" strokeOpacity="0.55" />
+          <path d="M 15 1 C 18 4, 24 5, 28 2 C 24 1, 19 0, 15 1 Z" fill="#1a2025" opacity="0.9" />
+          {/* amber eye */}
+          <circle cx="25" cy="-5.4" r="1.9" fill="#f2d27c" />
+          <circle cx="25.5" cy="-5.4" r="0.95" fill="#161a1d" />
+          {/* heavy grey beak */}
+          <path d="M 27 -5 L 42 -2 C 43 -1, 42 0, 40 1 L 27 2 Z" fill="#5c636a" stroke="#2b3035" strokeWidth="0.6" />
+          <path d="M 29 -3.6 L 39 -1.6" stroke="#9aa3ab" strokeWidth="0.8" opacity="0.8" />
+          {/* near wing on top */}
+          <g transform="translate(2 -3)">
+            <g className="hero-bird-wing" opacity={wingOpacity}>
+              <path
+                d="M 0 0 C -2 -14, -12 -28, -34 -44 C -33 -36, -31 -30, -34 -26 C -28 -22, -26 -16, -28 -12 C -22 -10, -18 -6, -17 -1 C -12 3, -4 3, 0 0 Z"
+                fill="#252d34"
+                stroke="#11161a"
+                strokeWidth="0.7"
+                strokeOpacity="0.55"
+              />
+              <path d="M -4 -5 C -10 -15, -19 -27, -29 -37 C -24 -26, -16 -14, -9 -5 Z" fill="#485a6d" opacity="0.7" />
+              <path d="M -34 -44 C -28 -36, -22 -27, -18 -20 C -23 -27, -29 -36, -34 -44 Z" fill="#141a1f" opacity="0.85" />
+            </g>
+          </g>
+        </g>
+      </g>
+    </g>
+  );
+}
+
+/**
  * Moving pieces above the painted hero. GSAP takes over transforms of
- * `.hero-birds`, `.hero-flutter` and `.hero-puff-eyes`; the coordinates below
+ * `.hero-crow`, `.hero-flutter` and `.hero-puff-eyes`; the coordinates below
  * are the static fallback (reduced motion / before JS hydrates).
  */
 export function HeroOverlay({ className = "" }: SceneProps) {
@@ -48,13 +169,10 @@ export function HeroOverlay({ className = "" }: SceneProps) {
       focusable="false"
     >
       <g className="hero-layer hero-layer-far">
-        <g className="hero-birds">
-          <g stroke="#3f5f76" strokeWidth="3.4" fill="none" strokeLinecap="round" opacity="0.62">
-            <path d="M930 154 q10 -10 20 0 q10 -10 20 0" />
-            <path d="M1004 120 q8 -8 16 0 q8 -8 16 0" />
-            <path d="M1066 166 q7 -7 14 0 q7 -7 14 0" />
-            <path d="M1106 132 q6 -6 12 0 q6 -6 12 0" />
-          </g>
+        <g className="hero-crows">
+          {CROWS.map((c, i) => (
+            <Crow key={i} x={c.x} y={c.y} s={c.s} perched={c.perched} />
+          ))}
         </g>
       </g>
 

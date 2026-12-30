@@ -4,6 +4,7 @@ import { useEffect, useRef } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { copy } from "@/content/copy";
+import { CROWS, CROW_PERCHES } from "@/components/art/hero-overlay";
 import { HeroArt } from "./hero-art";
 
 gsap.registerPlugin(ScrollTrigger);
@@ -18,6 +19,7 @@ export function Hero() {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
     let pointerHandler: ((event: PointerEvent) => void) | undefined;
+    let alive = true;
 
     const ctx = gsap.context(() => {
       /* ---------- Entrance ---------- */
@@ -72,12 +74,136 @@ export function Hero() {
         });
       }
 
-      /* ---------- Birds, butterflies, moss puffs ---------- */
-      gsap.fromTo(
-        ".hero-birds",
-        { x: -36, y: 8 },
-        { x: 56, y: -12, duration: 18, yoyo: true, repeat: -1, ease: "sine.inOut" },
-      );
+      /* ---------- Crows: independent wanderers that perch in the camphor ---------- */
+      const perchSpots = CROW_PERCHES;
+      const rand = (a: number, b: number) => a + Math.random() * (b - a);
+      const clamp = (v: number, a: number, b: number) => Math.max(a, Math.min(b, v));
+
+      gsap.utils.toArray<SVGGElement>(".hero-crow").forEach((crow, i) => {
+        const cfg = CROWS[i];
+        if (!cfg) return;
+        const body = crow.querySelector<SVGGElement>(".hero-crow-body");
+        const wings = Array.from(crow.querySelectorAll<SVGGElement>(".hero-bird-wing"));
+        const folds = Array.from(crow.querySelectorAll<SVGGElement>(".hero-crow-fold"));
+        const state = { x: cfg.x, y: cfg.y };
+        const flapTweens: ReturnType<typeof gsap.fromTo>[] = [];
+
+        const startFlap = () => {
+          if (flapTweens.length) return;
+          wings.forEach((wing, k) => {
+            flapTweens.push(
+              gsap.fromTo(
+                wing,
+                { rotation: -14 + k * 8 },
+                {
+                  rotation: 44 - k * 6,
+                  duration: cfg.flap + k * 0.04,
+                  repeat: -1,
+                  yoyo: true,
+                  ease: "sine.inOut",
+                  transformOrigin: "100% 100%",
+                },
+              ),
+            );
+          });
+          if (body) gsap.to(body, { rotation: 0, duration: 0.22, overwrite: "auto" });
+        };
+        const stopFlap = () => {
+          while (flapTweens.length) flapTweens.pop()?.kill();
+        };
+        const setPose = (perched: boolean) => {
+          gsap.to(wings, { autoAlpha: perched ? 0 : 1, duration: 0.18, overwrite: "auto" });
+          gsap.to(folds, { autoAlpha: perched ? 1 : 0, duration: 0.18, overwrite: "auto" });
+          if (body) gsap.to(body, { rotation: perched ? -16 : 0, duration: 0.22, overwrite: "auto" });
+        };
+        const place = (px: number, py: number, rotation: number) => {
+          state.x = px;
+          state.y = py;
+          gsap.set(crow, { x: px - cfg.x, y: py - cfg.y, rotation });
+        };
+
+        const pickWaypoint = () => {
+          let tx = state.x;
+          let ty = state.y;
+          for (let tries = 0; tries < 8; tries++) {
+            tx = rand(cfg.range.x0, cfg.range.x1);
+            ty = rand(cfg.range.y0, cfg.range.y1);
+            if (Math.hypot(tx - state.x, ty - state.y) > 130) break;
+          }
+          return { x: tx, y: ty };
+        };
+
+        const takeOff = () => {
+          if (!alive) return;
+          stopFlap();
+          startFlap();
+          setPose(false);
+          doLeg(true);
+        };
+
+        const land = (spot: [number, number]) => {
+          if (!alive) return;
+          place(spot[0], spot[1], 0);
+          stopFlap();
+          setPose(true);
+          gsap.delayedCall(rand(4, 11), takeOff);
+        };
+
+        function doLeg(fresh: boolean) {
+          if (!alive) return;
+          const fromX = state.x;
+          const fromY = state.y;
+          const landNext = !fresh && Math.random() < 0.26;
+          let tx: number;
+          let ty: number;
+          if (landNext) {
+            const near = perchSpots.filter((p) => Math.hypot(p[0] - fromX, p[1] - fromY) < 950);
+            const pool = near.length ? near : perchSpots;
+            const spot = pool[Math.floor(Math.random() * pool.length)];
+            tx = spot[0];
+            ty = spot[1];
+          } else {
+            const w = pickWaypoint();
+            tx = w.x;
+            ty = w.y;
+          }
+          const dist = Math.hypot(tx - fromX, ty - fromY);
+          const dur = clamp(dist / cfg.speed, 0.9, 4.6);
+          const arc = landNext ? 0.25 : 1;
+          const midX = (fromX + tx) / 2 + rand(-85, 85) * arc;
+          const midY = (fromY + ty) / 2 + rand(-65, 65) * arc;
+          const proxy = { t: 0 };
+          gsap.to(proxy, {
+            t: 1,
+            duration: dur,
+            ease: "sine.inOut",
+            onUpdate: () => {
+              const t = proxy.t;
+              const u = 1 - t;
+              const px = u * u * fromX + 2 * u * t * midX + t * t * tx;
+              const py = u * u * fromY + 2 * u * t * midY + t * t * ty;
+              const dx = 2 * u * (midX - fromX) + 2 * t * (tx - midX);
+              const dy = 2 * u * (midY - fromY) + 2 * t * (ty - midY);
+              const rot = (Math.atan2(dy, dx) * 180) / Math.PI;
+              place(px, py, clamp(rot, -55, 55) * 0.75);
+            },
+            onComplete: () => {
+              if (landNext) land([tx, ty]);
+              else doLeg(false);
+            },
+          });
+        }
+
+        if (cfg.perched) {
+          place(cfg.x, cfg.y, 0);
+          setPose(true);
+          gsap.delayedCall(rand(2.5, 9), takeOff);
+        } else {
+          setPose(false);
+          startFlap();
+          doLeg(true);
+        }
+      });
 
       gsap.utils.toArray<SVGGElement>(".hero-flutter").forEach((el, i) => {
         const dir = i % 2 === 0 ? 1 : -1;
@@ -113,6 +239,7 @@ export function Hero() {
     }, root);
 
     return () => {
+      alive = false;
       if (pointerHandler) window.removeEventListener("pointermove", pointerHandler);
       ctx.revert();
     };
