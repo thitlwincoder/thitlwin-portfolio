@@ -43,6 +43,7 @@ export const copy = {
   about: {
     kicker: "02 — About",
     heading: "I like the unglamorous problems.",
+    caption: "the desk where most of this was made",
     body: [
       "The ones that start with a real annoyance — Burmese text that renders wrong, a 267-page scanned book that should fit in a pocket, a restaurant till that can’t go offline mid-order. Since 2021 I’ve shipped Flutter apps for education, food delivery, music and restaurants, and I work across the stack when the job needs it: Kotlin and Compose, Swift, TypeScript and Next.js, Python and on-device ML.",
       "I care about apps that keep working on a patchy connection, interfaces that feel right from phone to desktop, and shipping small enough to measure what happened. Most of what I make starts as something I want to use myself.",
@@ -57,6 +58,7 @@ export const copy = {
   experience: {
     kicker: "03 — Experience",
     heading: "Five years of apps in the real world.",
+    note: "postcards from the road so far ↓",
     openSource: "Open source — Dart packages",
     education: "Education",
   },
