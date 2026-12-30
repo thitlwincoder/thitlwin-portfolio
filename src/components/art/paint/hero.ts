@@ -1415,7 +1415,7 @@ function paintStation(ctx: Ctx, rng: Rng) {
   ctx.save();
   ctx.translate(STATION_DX, 0);
 
-  // back fence behind the platform
+  /* ---------------- back fence behind the platform ---------------- */
   ctx.save();
   ctx.strokeStyle = "#9b7a57";
   ctx.lineCap = "round";
@@ -1439,7 +1439,7 @@ function paintStation(ctx: Ctx, rng: Rng) {
   }
   ctx.restore();
 
-  // platform slab (stone top + shadowed face)
+  /* ---------------- concrete platform ---------------- */
   ctx.save();
   ctx.beginPath();
   for (let x = px0; x <= px1; x += 8) {
@@ -1450,148 +1450,361 @@ function paintStation(ctx: Ctx, rng: Rng) {
   for (let x = px1; x >= px0; x -= 8) ctx.lineTo(x, tY(x) - 8);
   ctx.closePath();
   const pgrad = ctx.createLinearGradient(0, tY(750) - 42, 0, tY(750) - 8);
-  pgrad.addColorStop(0, "#eadcc0");
-  pgrad.addColorStop(0.55, "#d6c3a1");
-  pgrad.addColorStop(1, "#a89273");
+  pgrad.addColorStop(0, "#ece6d7");
+  pgrad.addColorStop(0.45, "#d6cfbd");
+  pgrad.addColorStop(0.8, "#b3ab98");
+  pgrad.addColorStop(1, "#928b7a");
   ctx.fillStyle = pgrad;
   ctx.fill();
   ctx.restore();
-  // sunlit edge and stone texture
-  curve(ctx, Array.from({ length: 12 }, (_, i) => [px0 + ((px1 - px0) * i) / 11, tY(px0 + ((px1 - px0) * i) / 11) - 38] as [number, number]), "#fff2d4", 2.6, 0.75);
+  // sunlit top edge + slab joints
+  const topEdge: [number, number][] = [];
+  for (let x = px0; x <= px1; x += 26) topEdge.push([x, tY(x) - 38]);
+  curve(ctx, topEdge, "#fff7e6", 2.4, 0.8);
+  for (let x = px0 + 46; x < px1 - 20; x += 58) {
+    const y = tY(x) - 38;
+    curve(ctx, [[x, y + 2], [x + 1, y + 22]], "rgba(104, 94, 76, 0.35)", 1.4, 0.8);
+  }
+  // concrete speckle + lichen
   for (let i = 0; i < 90; i++) {
     const x = range(rng, px0 + 6, px1 - 6);
-    dab(ctx, x, range(rng, tY(x) - 34, tY(x) - 12), range(rng, 3, 8), pick(rng, ["#b9a481", "#f3e7cd", "#8f7b5e"]), range(rng, 0.25, 0.5), 2, rng() * 3, 1.4);
+    dab(
+      ctx,
+      x,
+      range(rng, tY(x) - 34, tY(x) - 12),
+      range(rng, 2.4, 6.6),
+      pick(rng, ["#b9b19d", "#f3edde", "#8f8979", "#c9c2b0"]),
+      range(rng, 0.22, 0.46),
+      2,
+      rng() * 3,
+      1.4,
+    );
   }
 
-  // ---------- station shelter (open waiting room) ----------
-  const cx = 700;
+  const cx = 694;
   const baseY = tY(cx) - 38;
-  const wallTop = baseY - 74;
-  const caveL = 610;
-  const caveR = 792;
+  const eaveY = baseY - 104;
+  const ridgeY = eaveY - 26;
+  const eaveL = 566;
+  const eaveR = 822;
+  const postL = 604;
+  const postR = 786;
 
-  // posts + warm interior
-  ctx.fillStyle = "#5b4330";
-  ctx.fillRect(626, wallTop + 6, 148, baseY - wallTop - 6);
-  const interior = ctx.createLinearGradient(0, wallTop, 0, baseY);
-  interior.addColorStop(0, "#6e5338");
-  interior.addColorStop(1, "#3f2f21");
-  ctx.fillStyle = interior;
-  ctx.fillRect(634, wallTop + 12, 132, baseY - wallTop - 16);
-
-  // warm lantern glow inside
-  for (let i = 0; i < 10; i++) {
-    dab(ctx, 700 + range(rng, -20, 20), wallTop + 36 + range(rng, -10, 10), range(rng, 14, 26), "#ffd58a", 0.16, 0);
+  /* ---------------- long concrete bench along the back ---------------- */
+  const benchX0 = 604;
+  const benchX1 = 846;
+  const benchY = baseY - 22;
+  // shadow under bench
+  ctx.fillStyle = "rgba(58, 52, 40, 0.25)";
+  ctx.fillRect(benchX0 + 4, benchY + 4, benchX1 - benchX0 - 8, 5);
+  // legs (concrete blocks)
+  for (const lx of [622, 704, 786, 842]) {
+    ctx.fillStyle = "#b9b19e";
+    ctx.fillRect(lx - 7, benchY + 2, 14, baseY - benchY - 2);
+    ctx.fillStyle = "#8e8674";
+    ctx.fillRect(lx + 2, benchY + 2, 5, baseY - benchY - 2);
   }
-  dab(ctx, 700, wallTop + 32, 5, "#ffe6a8", 0.95, 0);
-  curve(ctx, [[700, wallTop + 12], [700, wallTop + 28]], "#c8a06c", 2, 0.8);
+  // seat slab
+  const seatGrad = ctx.createLinearGradient(0, benchY - 4, 0, benchY + 6);
+  seatGrad.addColorStop(0, "#efe9db");
+  seatGrad.addColorStop(0.55, "#cfc7b5");
+  seatGrad.addColorStop(1, "#9d9583");
+  ctx.fillStyle = seatGrad;
+  ctx.fillRect(benchX0, benchY - 2, benchX1 - benchX0, 8);
+  curve(ctx, [[benchX0, benchY - 1.4], [benchX1, benchY - 1.4]], "#fff9ea", 1.6, 0.75);
 
-  // wooden posts and wall boards
-  ctx.fillStyle = "#7a5c41";
-  for (const x of [628, 690, 700, 774]) ctx.fillRect(x - 3, wallTop + 4, 6, baseY - wallTop - 4);
-  ctx.fillStyle = "#8a694b";
-  ctx.fillRect(622, wallTop + 4, 156, 7);
-
-  // roof
+  /* ---------------- shelter roof underside + truss ---------------- */
+  // white gable infill under the metal sheets
   ctx.save();
   ctx.beginPath();
-  ctx.moveTo(caveL - 10, wallTop + 6);
-  ctx.lineTo(cx, wallTop - 30);
-  ctx.lineTo(caveR + 10, wallTop + 6);
-  ctx.lineTo(caveR + 6, wallTop + 15);
-  ctx.lineTo(cx, wallTop - 20);
-  ctx.lineTo(caveL - 6, wallTop + 15);
+  ctx.moveTo(eaveL + 12, eaveY + 18);
+  ctx.lineTo(cx, ridgeY + 10);
+  ctx.lineTo(eaveR - 12, eaveY + 18);
   ctx.closePath();
-  const roofGrad = ctx.createLinearGradient(0, wallTop - 30, 0, wallTop + 15);
-  roofGrad.addColorStop(0, "#5f7079");
-  roofGrad.addColorStop(0.55, "#46555c");
-  roofGrad.addColorStop(1, "#2f3b41");
+  const gableGrad = ctx.createLinearGradient(0, ridgeY + 10, 0, eaveY + 18);
+  gableGrad.addColorStop(0, "#f1ebdd");
+  gableGrad.addColorStop(1, "#d1c8b5");
+  ctx.fillStyle = gableGrad;
+  ctx.fill();
+  ctx.restore();
+  // horizontal tie beam
+  curve(ctx, [[eaveL + 16, eaveY + 15], [cx, eaveY + 13], [eaveR - 16, eaveY + 15]], "#8a7c67", 3.4, 0.95);
+  // rafters following both slopes
+  curve(ctx, [[eaveL + 14, eaveY + 12], [cx, ridgeY + 8]], "#8f816b", 2.6, 0.95);
+  curve(ctx, [[cx, ridgeY + 8], [eaveR - 14, eaveY + 12]], "#776b58", 2.6, 0.95);
+  // king post + diagonal struts
+  curve(ctx, [[cx, ridgeY + 10], [cx, eaveY + 14]], "#7d705c", 3, 0.95);
+  curve(ctx, [[cx - 28, eaveY + 13], [cx - 8, ridgeY + 22]], "#8a7c67", 2, 0.9);
+  curve(ctx, [[cx + 28, eaveY + 13], [cx + 8, ridgeY + 22]], "#7d705c", 2, 0.9);
+  // thin steel tension rods in the open bay
+  ctx.save();
+  ctx.strokeStyle = "rgba(70, 68, 60, 0.4)";
+  ctx.lineWidth = 1.2;
+  ctx.beginPath();
+  ctx.moveTo(postL + 3, eaveY + 22);
+  ctx.lineTo(cx - 6, ridgeY + 12);
+  ctx.moveTo(postR - 3, eaveY + 22);
+  ctx.lineTo(cx + 6, ridgeY + 12);
+  ctx.stroke();
+  ctx.restore();
+
+  /* ---------------- posts, footings and knee braces ---------------- */
+  const drawPost = (x: number) => {
+    // concrete footing block on the platform
+    const footTop = baseY - 18;
+    ctx.fillStyle = "#c9c2b0";
+    ctx.fillRect(x - 9, footTop, 18, 18);
+    ctx.fillStyle = "#9f9785";
+    ctx.fillRect(x + 2, footTop, 7, 18);
+    ctx.fillStyle = "#efe9da";
+    ctx.fillRect(x - 9, footTop, 18, 2.6);
+    // slender steel column
+    const colGrad = ctx.createLinearGradient(x - 5, 0, x + 5, 0);
+    colGrad.addColorStop(0, "#fff8ea");
+    colGrad.addColorStop(0.5, "#e3dccb");
+    colGrad.addColorStop(1, "#a9a293");
+    ctx.fillStyle = colGrad;
+    ctx.fillRect(x - 4.5, eaveY + 4, 9, footTop - eaveY - 4);
+    ctx.strokeStyle = "rgba(90, 82, 68, 0.35)";
+    ctx.lineWidth = 1;
+    ctx.strokeRect(x - 4.5, eaveY + 4, 9, footTop - eaveY - 4);
+    // rust patina near the base
+    if (rng() < 0.7) {
+      dab(ctx, x + range(rng, -2, 2), footTop - range(rng, 6, 16), range(rng, 2, 4), "#b08058", 0.35, 2, 0, 1.6);
+    }
+  };
+  const drawBrace = (x: number, dir: number) => {
+    ctx.save();
+    ctx.strokeStyle = "#ddd6c4";
+    ctx.lineWidth = 4;
+    ctx.lineCap = "round";
+    ctx.beginPath();
+    ctx.moveTo(x, eaveY + 34);
+    ctx.lineTo(x + dir * 30, eaveY + 6);
+    ctx.stroke();
+    ctx.strokeStyle = "rgba(96, 88, 72, 0.4)";
+    ctx.lineWidth = 1.2;
+    ctx.beginPath();
+    ctx.moveTo(x, eaveY + 34 + 2);
+    ctx.lineTo(x + dir * 30, eaveY + 6 + 2);
+    ctx.stroke();
+    ctx.restore();
+  };
+  drawPost(postL);
+  drawPost(postR);
+  drawBrace(postL, -1);
+  drawBrace(postL, 1);
+  drawBrace(postR, -1);
+  drawBrace(postR, 1);
+
+  // pendant lamp hanging from the ridge
+  curve(ctx, [[cx - 26, ridgeY + 12], [cx - 26, eaveY + 34]], "#5c5548", 1.6, 0.9);
+  ctx.fillStyle = "#4f483d";
+  ctx.beginPath();
+  ctx.moveTo(cx - 36, eaveY + 46);
+  ctx.lineTo(cx - 16, eaveY + 46);
+  ctx.lineTo(cx - 22, eaveY + 34);
+  ctx.lineTo(cx - 30, eaveY + 34);
+  ctx.closePath();
+  ctx.fill();
+  for (let i = 0; i < 5; i++) dab(ctx, cx - 26, eaveY + 46, range(rng, 12, 20), "#ffe9b8", 0.12, 0);
+  dab(ctx, cx - 26, eaveY + 45, 4.2, "#fff1c8", 0.95, 0);
+
+  /* ---------------- corrugated metal roof (top surface) ---------------- */
+  ctx.save();
+  ctx.beginPath();
+  ctx.moveTo(eaveL - 6, eaveY - 2);
+  ctx.lineTo(cx, ridgeY - 4);
+  ctx.lineTo(eaveR + 6, eaveY - 2);
+  ctx.lineTo(eaveR + 6, eaveY + 6);
+  ctx.lineTo(cx, ridgeY + 5);
+  ctx.lineTo(eaveL - 6, eaveY + 6);
+  ctx.closePath();
+  const roofGrad = ctx.createLinearGradient(0, ridgeY - 4, 0, eaveY + 6);
+  roofGrad.addColorStop(0, "#dfe6e4");
+  roofGrad.addColorStop(0.5, "#b9c4c6");
+  roofGrad.addColorStop(1, "#8e9b9f");
   ctx.fillStyle = roofGrad;
   ctx.fill();
   ctx.restore();
-  // sunlit roof edge and tile strokes
-  curve(ctx, [[caveL - 6, wallTop + 5], [cx, wallTop - 30], [caveR + 6, wallTop + 5]], "#a9bcc3", 2, 0.6);
-  for (let i = 0; i < 26; i++) {
-    const x = range(rng, caveL, caveR);
-    const t = Math.abs(x - cx) / (caveR - cx);
-    const y = wallTop - 30 + 36 * t + range(rng, 4, 12);
-    curve(ctx, [[x, y], [x + range(rng, -3, 3), y + 9]], "#2a353b", 1.4, 0.4);
-  }
-  // leaf emblem on the gable
-  const gx = cx;
-  const gy = wallTop - 11;
-  ctx.save();
-  ctx.fillStyle = "#3f7c52";
-  ctx.beginPath();
-  ctx.arc(gx, gy, 10, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.fillStyle = "#f5ecd6";
-  ctx.beginPath();
-  ctx.moveTo(gx - 5, gy + 4);
-  ctx.quadraticCurveTo(gx - 4, gy - 6, gx + 6, gy - 5);
-  ctx.quadraticCurveTo(gx + 5, gy + 4, gx - 5, gy + 4);
-  ctx.fill();
-  curve(ctx, [[gx - 4, gy + 3], [gx + 3, gy - 2]], "#3f7c52", 1.3, 0.9);
-  ctx.restore();
-
-  // ---------- bench (empty) ----------
-  const bx = 806;
-  const by = baseY - 2;
-  curve(ctx, [[bx, by - 15], [bx + 68, by - 15]], "#8d6746", 5, 0.95);
-  curve(ctx, [[bx, by - 26], [bx + 68, by - 26]], "#9b7450", 4, 0.95);
-  curve(ctx, [[bx, by - 34], [bx + 68, by - 34]], "#9b7450", 4, 0.95);
-  curve(ctx, [[bx, by - 2], [bx, by - 36]], "#6d5138", 4, 0.95);
-  curve(ctx, [[bx + 68, by - 2], [bx + 68, by - 36]], "#6d5138", 4, 0.95);
-  curve(ctx, [[bx + 4, by - 13], [bx + 64, by - 13]], "#d3ae80", 1.4, 0.6);
-
-  // ---------- station name board (leaf mark, no text) ----------
-  const nx = 892;
-  const nBase = tY(nx) - 38;
-  curve(ctx, [[nx + 4, nBase], [nx + 4, nBase - 58]], "#6d5138", 4, 0.95);
-  curve(ctx, [[nx + 54, nBase], [nx + 54, nBase - 58]], "#6d5138", 4, 0.95);
-  ctx.fillStyle = "#f4e9cf";
-  ctx.fillRect(nx - 6, nBase - 62, 70, 24);
-  ctx.strokeStyle = "#6d5138";
-  ctx.lineWidth = 2.4;
-  ctx.strokeRect(nx - 6, nBase - 62, 70, 24);
-  ctx.fillStyle = "#3f7c52";
-  ctx.beginPath();
-  ctx.arc(nx + 29, nBase - 50, 7, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.fillStyle = "#f5ecd6";
-  ctx.beginPath();
-  ctx.moveTo(nx + 25, nBase - 47);
-  ctx.quadraticCurveTo(nx + 26, nBase - 54, nx + 33, nBase - 53);
-  ctx.quadraticCurveTo(nx + 32, nBase - 47, nx + 25, nBase - 47);
-  ctx.fill();
-
-  // ---------- lamp post ----------
-  const lx = 566;
-  const lb = baseY - 2;
-  curve(ctx, [[lx, lb], [lx, lb - 104]], "#4f4438", 4, 0.95);
-  curve(ctx, [[lx, lb - 104], [lx + 16, lb - 112]], "#4f4438", 3.4, 0.95);
-  ctx.fillStyle = "#f7d48a";
-  ctx.fillRect(lx + 10, lb - 104, 14, 18);
-  ctx.strokeStyle = "#4f4438";
-  ctx.lineWidth = 2;
-  ctx.strokeRect(lx + 10, lb - 104, 14, 18);
-  for (let i = 0; i < 6; i++) dab(ctx, lx + 17, lb - 95, range(rng, 14, 24), "#ffe2a0", 0.14, 0);
-  // planter boxes
-  for (const fx of [552, 950]) {
-    const fb = tY(fx) - 36;
-    ctx.fillStyle = "#8d6746";
-    ctx.fillRect(fx - 9, fb - 12, 18, 12);
-    for (let k = 0; k < 9; k++) {
-      dab(ctx, fx + range(rng, -8, 8), fb - 14 + range(rng, -8, 2), range(rng, 2.4, 4.6), pick(rng, ["#e8654f", "#f8e08a", "#fff6e0", "#5d9a60"]), 0.92, 2, rng() * 3, 1.4);
+  // sunlit ridge + eave edges
+  curve(ctx, [[eaveL - 5, eaveY - 1.4], [cx, ridgeY - 3.6], [eaveR + 5, eaveY - 1.4]], "#f4f6ef", 1.8, 0.85);
+  curve(ctx, [[eaveL - 5, eaveY + 6], [cx, ridgeY + 5], [eaveR + 5, eaveY + 6]], "#5f6c70", 2.2, 0.65);
+  // corrugation ribs on both slopes
+  for (const dir of [-1, 1]) {
+    for (let i = 1; i <= 13; i++) {
+      const t = i / 14;
+      const x = cx + dir * t * (eaveR - cx + 4);
+      const topY = ridgeY - 4 + t * (eaveY - 2 - (ridgeY - 4));
+      ctx.strokeStyle = i % 2 === 0 ? "rgba(60, 78, 84, 0.34)" : "rgba(255, 255, 255, 0.35)";
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.moveTo(x, topY + 0.8);
+      ctx.lineTo(x, topY + 8);
+      ctx.stroke();
     }
   }
-  // two crates by the shelter
+  // ridge cap
+  curve(ctx, [[cx - 5, ridgeY - 3.4], [cx + 5, ridgeY - 3.4]], "#eef2ee", 2.2, 0.9);
+
+  // small leaf emblem on the gable tie beam
+  ctx.fillStyle = "#3f7c52";
+  ctx.beginPath();
+  ctx.arc(cx, eaveY + 15, 7, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = "#f5ecd6";
+  ctx.beginPath();
+  ctx.moveTo(cx - 3.4, eaveY + 17.6);
+  ctx.quadraticCurveTo(cx - 2.8, eaveY + 10.6, cx + 4, eaveY + 11.2);
+  ctx.quadraticCurveTo(cx + 3.4, eaveY + 17.4, cx - 3.4, eaveY + 17.6);
+  ctx.fill();
+
+  /* ---------------- station name board (leaf mark, no text) ---------------- */
+  const nx = 884;
+  const nBase = tY(nx) - 38;
+  curve(ctx, [[nx + 4, nBase], [nx + 4, nBase - 54]], "#6d5a44", 3.4, 0.95);
+  curve(ctx, [[nx + 54, nBase], [nx + 54, nBase - 54]], "#6d5a44", 3.4, 0.95);
+  ctx.fillStyle = "#f7f2e4";
+  ctx.fillRect(nx - 6, nBase - 60, 70, 24);
+  ctx.fillStyle = "rgba(120, 104, 80, 0.35)";
+  ctx.fillRect(nx - 6, nBase - 38, 70, 2.4);
+  ctx.strokeStyle = "#6d5a44";
+  ctx.lineWidth = 2.2;
+  ctx.strokeRect(nx - 6, nBase - 60, 70, 24);
+  ctx.fillStyle = "#3f7c52";
+  ctx.beginPath();
+  ctx.arc(nx + 29, nBase - 48, 7, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = "#f5ecd6";
+  ctx.beginPath();
+  ctx.moveTo(nx + 25, nBase - 45);
+  ctx.quadraticCurveTo(nx + 26, nBase - 52, nx + 33, nBase - 51);
+  ctx.quadraticCurveTo(nx + 32, nBase - 45, nx + 25, nBase - 45);
+  ctx.fill();
+
+  /* ---------------- utility pole with street lamp + blue station plate ---------------- */
+  const ux = 520;
+  const ub = tY(ux) - 6;
+  // concrete footing
+  ctx.fillStyle = "#c2bbaa";
+  ctx.fillRect(ux - 7, ub - 8, 14, 10);
+  ctx.fillStyle = "#8e8776";
+  ctx.fillRect(ux + 1, ub - 8, 6, 10);
+  // pole
+  const poleGrad = ctx.createLinearGradient(ux - 4, 0, ux + 4, 0);
+  poleGrad.addColorStop(0, "#8a7c6a");
+  poleGrad.addColorStop(0.45, "#5f5648");
+  poleGrad.addColorStop(1, "#3c362d");
+  ctx.fillStyle = poleGrad;
+  ctx.fillRect(ux - 3.6, ub - 154, 7.2, 148);
+  // cross arm + insulators
+  ctx.fillStyle = "#4a4339";
+  ctx.fillRect(ux - 18, ub - 142, 36, 4);
+  for (const ix of [ux - 14, ux, ux + 14]) dab(ctx, ix, ub - 145, 2.2, "#d8d4c4", 0.95, 0);
+  // street lamp arm bending over the platform
+  ctx.save();
+  ctx.strokeStyle = "#4f483d";
+  ctx.lineWidth = 3.2;
+  ctx.lineCap = "round";
+  ctx.beginPath();
+  ctx.moveTo(ux + 2, ub - 128);
+  ctx.quadraticCurveTo(ux + 22, ub - 138, ux + 30, ub - 128);
+  ctx.stroke();
+  ctx.restore();
+  // enamel shade + warm bulb
+  ctx.fillStyle = "#5a5348";
+  ctx.beginPath();
+  ctx.moveTo(ux + 20, ub - 128);
+  ctx.lineTo(ux + 42, ub - 128);
+  ctx.lineTo(ux + 36, ub - 118);
+  ctx.lineTo(ux + 26, ub - 118);
+  ctx.closePath();
+  ctx.fill();
+  dab(ctx, ux + 31, ub - 115, 5.5, "#fff2c8", 0.95, 0);
+  for (let i = 0; i < 6; i++) dab(ctx, ux + 31, ub - 112, range(rng, 14, 26), "#ffe2a0", 0.14, 0);
+  // blue vertical station plate with leaf emblem (no text)
+  ctx.fillStyle = "#2c5a86";
+  ctx.beginPath();
+  ctx.roundRect(ux - 16, ub - 106, 14, 44, 2.5);
+  ctx.fill();
+  ctx.strokeStyle = "rgba(240, 236, 224, 0.65)";
+  ctx.lineWidth = 1.2;
+  ctx.strokeRect(ux - 14.6, ub - 104.6, 11.2, 41.2);
+  ctx.fillStyle = "#f3eedc";
+  ctx.beginPath();
+  ctx.ellipse(ux - 9, ub - 91, 3.2, 5.2, 0.5, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = "#2c5a86";
+  curve(ctx, [[ux - 10.6, ub - 87.5], [ux - 7.4, ub - 94.5]], "#2c5a86", 1.2, 0.9);
+  dab(ctx, ux - 9, ub - 80, 2.2, "#f3eedc", 0.85, 0);
+  dab(ctx, ux - 9, ub - 72, 2.2, "#f3eedc", 0.85, 0);
+  // wires heading right above the roof
+  ctx.save();
+  ctx.strokeStyle = "rgba(52, 48, 42, 0.55)";
+  ctx.lineWidth = 1.2;
+  for (const off of [0, 5]) {
+    ctx.beginPath();
+    ctx.moveTo(ux - 14 + off * 2, ub - 146 - off);
+    ctx.quadraticCurveTo(ux + 260, ub - 176 - off * 4, 1210, ub - 118 - off * 6);
+    ctx.stroke();
+  }
+  ctx.restore();
+
+  /* ---------------- white planter boxes with red/pink blooms ---------------- */
+  const planters: [number, number][] = [
+    [560, 16],
+    [902, 22],
+    [930, 24],
+    [958, 18],
+  ];
+  for (const [fx, w] of planters) {
+    const fb = tY(fx) - 36;
+    const h = 12;
+    // box
+    ctx.fillStyle = "#f1ece0";
+    ctx.fillRect(fx - w / 2, fb - h, w, h);
+    ctx.fillStyle = "#bfb8a5";
+    ctx.fillRect(fx + w / 2 - 5, fb - h, 5, h);
+    ctx.fillStyle = "#a9a18e";
+    ctx.fillRect(fx - w / 2, fb - 2.4, w, 2.4);
+    ctx.fillStyle = "#4a4033";
+    ctx.fillRect(fx - w / 2 + 2, fb - h - 1.2, w - 4, 2.2);
+    // foliage
+    for (let k = 0; k < 10; k++) {
+      dab(
+        ctx,
+        fx + range(rng, -w / 2 + 2, w / 2 - 2),
+        fb - h - range(rng, 1, 7),
+        range(rng, 2.4, 4.4),
+        pick(rng, ["#3d7a52", "#4c8a5b", "#5d9a62", "#2f6647"]),
+        0.9,
+        2,
+        rng() * Math.PI,
+        1.4,
+      );
+    }
+    // blooms
+    const n = Math.max(3, Math.round(w / 7));
+    for (let k = 0; k < n; k++) {
+      paintFlower(
+        ctx,
+        rng,
+        fx + range(rng, -w / 2 + 3, w / 2 - 3),
+        fb - h - range(rng, 5, 13),
+        range(rng, 2.2, 3.2),
+        pick(rng, ["#e8654f", "#f4a58c", "#e8654f", "#f78d9a", "#f8e08a"]),
+      );
+    }
+  }
+
+  // crates left of the shelter
   ctx.fillStyle = "#b98b5d";
-  ctx.fillRect(598, baseY - 16, 22, 16);
+  ctx.fillRect(566, baseY - 16, 22, 16);
   ctx.fillStyle = "#a47a4f";
-  ctx.fillRect(602, baseY - 29, 18, 13);
-  curve(ctx, [[599, baseY - 9], [619, baseY - 9]], "#7d5a39", 1.6, 0.8);
-  curve(ctx, [[603, baseY - 23], [619, baseY - 23]], "#7d5a39", 1.6, 0.8);
+  ctx.fillRect(570, baseY - 29, 18, 13);
+  curve(ctx, [[567, baseY - 9], [587, baseY - 9]], "#7d5a39", 1.6, 0.8);
+  curve(ctx, [[571, baseY - 23], [587, baseY - 23]], "#7d5a39", 1.6, 0.8);
+
   ctx.restore();
 }
 
