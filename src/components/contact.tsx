@@ -55,7 +55,7 @@ export function Contact() {
         <div className="reveal mt-12 border-t pt-10">
           <a
             href={`mailto:${site.email}`}
-            className="group inline-flex max-w-full flex-wrap items-baseline gap-x-4 gap-y-1 break-words font-display text-[clamp(1.55rem,4.6vw,4.4rem)] leading-none tracking-tight text-ink transition-colors duration-300 hover:text-accent"
+            className="group inline-flex max-w-full flex-wrap items-baseline gap-x-4 gap-y-1 break-words font-display text-[clamp(1.45rem,4.2vw,4rem)] font-medium leading-none tracking-[-0.035em] text-ink transition-colors duration-300 hover:text-accent"
           >
             {site.email}
             <span
@@ -83,6 +83,12 @@ export function Contact() {
             >
               GitHub
               <span aria-hidden>↗</span>
+            </a>
+            <a
+              href={`tel:${site.phone}`}
+              className="hairline-link eyebrow inline-flex items-center gap-2 py-3 text-ink/75 transition-colors duration-300 hover:text-ink"
+            >
+              {site.phoneDisplay}
             </a>
           </div>
         </div>

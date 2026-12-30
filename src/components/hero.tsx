@@ -3,7 +3,7 @@ import { InkField } from "./ink-field";
 
 export function Hero() {
   return (
-    <section className="relative flex min-h-svh flex-col overflow-hidden">
+    <section className="relative isolate flex min-h-svh flex-col overflow-hidden">
       <InkField className="absolute inset-0 -z-10 h-full w-full bg-bg" />
       <div
         aria-hidden
@@ -16,14 +16,14 @@ export function Hero() {
         </p>
 
         <div className="flex flex-1 flex-col justify-center py-14 sm:py-16">
-          <h1 className="display-hero max-w-[13ch] text-ink">
+          <h1 className="display-hero text-ink">
             {copy.hero.headline.map((line, index) => (
               <span key={line.text} className="rise-mask">
                 <span
-                  className="rise-line"
+                  className={`rise-line ${line.accent ? "text-accent" : ""}`}
                   style={{ animationDelay: `${180 + index * 110}ms` }}
                 >
-                  {line.italic ? <em>{line.text}</em> : line.text}
+                  {line.text}
                 </span>
               </span>
             ))}

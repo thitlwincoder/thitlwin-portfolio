@@ -1,5 +1,6 @@
 import { About } from "@/components/about";
 import { Contact } from "@/components/contact";
+import { Experience } from "@/components/experience";
 import { Hero } from "@/components/hero";
 import { Marquee } from "@/components/marquee";
 import { SelectedWork } from "@/components/selected-work";
@@ -12,10 +13,17 @@ const personJsonLd = {
   name: site.name,
   url: site.url,
   email: `mailto:${site.email}`,
-  jobTitle: "Software developer",
+  telephone: site.phone,
+  jobTitle: site.role,
   address: { "@type": "PostalAddress", addressCountry: "MM" },
   sameAs: [site.github],
+  alumniOf: {
+    "@type": "CollegeOrUniversity",
+    name: "University of Computer Studies, Dawei (UCSD)",
+  },
   knowsAbout: [
+    "Flutter",
+    "Dart",
     "Mobile development",
     "On-device machine learning",
     "Full-stack engineering",
@@ -34,6 +42,7 @@ export default function Home() {
       <Marquee />
       <SelectedWork />
       <About />
+      <Experience />
       <Toolkit />
       <Contact />
     </main>

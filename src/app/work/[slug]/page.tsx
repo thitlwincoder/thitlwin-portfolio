@@ -3,6 +3,9 @@ import { notFound } from "next/navigation";
 import { CaseStudy } from "@/components/work/case-study";
 import { getNextProject, getProject, projects } from "@/content/projects";
 
+// Static content: a blocking navigation here is fine and keeps params out of Suspense.
+export const instant = false;
+
 export function generateStaticParams() {
   return projects.map((project) => ({ slug: project.slug }));
 }

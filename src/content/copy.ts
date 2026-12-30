@@ -1,37 +1,38 @@
-export type HeadlineLine = { text: string; italic?: boolean };
+export type HeadlineLine = { text: string; accent?: boolean };
 
 export const copy = {
   nav: {
-    brand: "Thit Lwin",
+    brand: "Thit Lwin Soe",
     skip: "Skip to content",
-    home: "Thit Lwin — home",
+    home: "Thit Lwin Soe — home",
     work: "Work",
     about: "About",
+    experience: "Experience",
     toolkit: "Toolkit",
     contact: "Contact",
   },
   hero: {
-    eyebrow: "Thit Lwin — Software builder, Myanmar",
+    eyebrow: "Thit Lwin Soe — Senior Flutter Developer, Myanmar",
     headline: [
       { text: "Software for the" },
-      { text: "way we read, learn", italic: true },
+      { text: "way we read, learn", accent: true },
       { text: "& remember." },
     ] as HeadlineLine[],
-    sub: "I'm Thit Lwin, a developer in Myanmar. I make offline-first reading apps, a JLPT learning platform written in Myanmar, and the on-device tools that hold them up.",
+    sub: "I'm Thit Lwin Soe, a senior Flutter developer in Myanmar. For five years I've shipped mobile, desktop and web apps for learning, music, food and restaurants — alongside offline-first reading apps and the on-device tools that hold them up.",
     ctaWork: "See selected work",
     ctaContact: "Get in touch",
-    status: "Available for selected projects",
+    status: "Open to senior Flutter roles",
     location: "Myanmar",
     scroll: "Scroll",
   },
   marquee: {
     items: [
+      "Flutter & Dart",
       "Offline-first",
       "Myanmar-first",
-      "Mobile",
+      "Mobile & desktop",
       "On-device ML",
       "Full-stack",
-      "Editorial design",
     ],
   },
   work: {
@@ -43,23 +44,52 @@ export const copy = {
     kicker: "02 — About",
     heading: "I like the unglamorous problems.",
     body: [
-      "The ones that start with a real annoyance — Burmese text that renders wrong, a 267-page scanned book that should fit in a pocket, a grammar explanation that only makes sense in English. I work across the stack to make those things work: Kotlin and Compose, Swift, Flutter, TypeScript and Next.js, Python and on-device ML.",
-      "I ship small, measure what happened, and keep going. Most of what I make starts as something I want to use myself.",
+      "The ones that start with a real annoyance — Burmese text that renders wrong, a 267-page scanned book that should fit in a pocket, a restaurant till that can’t go offline mid-order. Since 2021 I’ve shipped Flutter apps for education, food delivery, music and restaurants, and I work across the stack when the job needs it: Kotlin and Compose, Swift, TypeScript and Next.js, Python and on-device ML.",
+      "I care about apps that keep working on a patchy connection, interfaces that feel right from phone to desktop, and shipping small enough to measure what happened. Most of what I make starts as something I want to use myself.",
     ],
     facts: [
       { label: "Based in", value: "Myanmar" },
-      { label: "Focus", value: "Mobile · On-device ML · Full-stack" },
+      { label: "Experience", value: "5+ years shipping Flutter apps" },
+      { label: "Focus", value: "Mobile · Desktop · On-device ML" },
       { label: "Currently", value: "Building ThitKhet Reader & Momiyuri" },
-      { label: "Working", value: "Solo, and with small teams" },
     ],
   },
+  experience: {
+    kicker: "03 — Experience",
+    heading: "Five years of apps in the real world.",
+    openSource: "Open source — Dart packages",
+    education: "Education",
+  },
   toolkit: {
-    kicker: "03 — Toolkit",
+    kicker: "04 — Toolkit",
     heading: "Tools I reach for.",
     groups: [
       {
-        name: "Mobile",
-        items: ["Kotlin", "Jetpack Compose", "Flutter", "Swift", "Expo"],
+        name: "Flutter & mobile",
+        items: [
+          "Flutter",
+          "Dart",
+          "Riverpod",
+          "Bloc",
+          "GetX",
+          "Provider",
+          "Kotlin",
+          "Jetpack Compose",
+          "Swift",
+          "Expo",
+        ],
+      },
+      {
+        name: "Backend & services",
+        items: [
+          "Firebase",
+          "Supabase",
+          "REST",
+          "WebSocket",
+          "Google Maps",
+          "OTP & SMS",
+          "POS printing",
+        ],
       },
       {
         name: "On-device ML",
@@ -76,17 +106,18 @@ export const copy = {
     ],
   },
   contact: {
-    kicker: "04 — Contact",
+    kicker: "05 — Contact",
     heading: "Have a good problem? Let's build it.",
-    sub: "Open to selected freelance projects, collaborations and thoughtful work.",
+    sub: "Open to senior Flutter roles, selected freelance projects and collaborations.",
     copyEmail: "Copy email",
     copied: "Copied",
     copyFailed: "Select and copy",
     emailMe: "Email me",
+    call: "Call",
   },
   footer: {
-    built: "Designed and built by Thit Lwin.",
-    rights: "© 2026 Thit Lwin",
+    built: "Designed and built by Thit Lwin Soe.",
+    rights: "© 2026 Thit Lwin Soe",
     top: "Back to top",
   },
   caseStudy: {

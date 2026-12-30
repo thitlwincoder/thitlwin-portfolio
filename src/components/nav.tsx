@@ -4,6 +4,7 @@ import { copy } from "@/content/copy";
 const links = [
   { href: "/#work", label: copy.nav.work },
   { href: "/#about", label: copy.nav.about },
+  { href: "/#experience", label: copy.nav.experience },
   { href: "/#toolkit", label: copy.nav.toolkit },
   { href: "/#contact", label: copy.nav.contact },
 ];
@@ -25,7 +26,7 @@ export function Nav() {
       <div className="shell flex items-center justify-between py-5">
         <Link href="/" aria-label={copy.nav.home} className="flex items-center gap-2.5">
           <span aria-hidden className="size-2 rounded-full bg-accent" />
-          <span className="font-display text-xl leading-none">{copy.nav.brand}</span>
+          <span className="font-display text-lg font-semibold leading-none tracking-tight">{copy.nav.brand}</span>
         </Link>
 
         <div className="flex items-center gap-6 md:gap-10">

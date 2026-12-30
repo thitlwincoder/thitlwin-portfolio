@@ -76,7 +76,7 @@ export function CaseStudySections({ sections }: { sections: ProjectSection[] }) 
                 itemRefs.current[index] = el;
               }}
               data-index={index}
-              className="border-b py-12 first:pt-0 last:border-b-0 lg:min-h-[78vh] lg:py-20 lg:first:pt-6"
+              className="border-b py-12 first:pt-0 last:border-b-0 lg:min-h-[68vh] lg:py-20 lg:first:pt-6"
             >
               <p className="eyebrow text-[color:var(--project-accent)]">{section.kicker}</p>
               <h2 className="display-section mt-5 text-balance">{section.title}</h2>

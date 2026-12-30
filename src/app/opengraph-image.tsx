@@ -1,6 +1,6 @@
 import { ImageResponse } from "next/og";
 
-export const alt = "Thit Lwin — Software for the way we read, learn & remember";
+export const alt = "Thit Lwin Soe — Software for the way we read, learn & remember";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
@@ -30,7 +30,7 @@ export default function OpengraphImage() {
               color: "rgba(242,239,233,0.72)",
             }}
           >
-            THIT LWIN — PORTFOLIO
+            THIT LWIN SOE — SENIOR FLUTTER DEVELOPER
           </div>
         </div>
 

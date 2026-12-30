@@ -59,24 +59,24 @@ void main() {
   float f = fbm(p + 2.2 * r + vec2(0.0, uScroll * 1.7));
 
   float light = exp(-1.9 * length(uv - ptr));
-  float lightWide = exp(-0.7 * length(uv - ptr));
+  float lightWide = exp(-0.6 * length(uv - ptr));
 
   vec3 base = vec3(0.047, 0.043, 0.039);
-  vec3 ink1 = vec3(0.115, 0.100, 0.088);
-  vec3 ink2 = vec3(0.34, 0.30, 0.25);
+  vec3 ink1 = vec3(0.19, 0.16, 0.135);
+  vec3 ink2 = vec3(0.52, 0.45, 0.37);
   vec3 ember = vec3(1.0, 0.30, 0.11);
 
-  float silk = smoothstep(0.38, 0.82, f);
-  float ridge = smoothstep(0.60, 0.76, f) * (1.0 - smoothstep(0.78, 0.94, f));
-  float vein = smoothstep(0.012, 0.0, abs(f - 0.62));
+  float silk = smoothstep(0.34, 0.80, f);
+  float ridge = smoothstep(0.58, 0.75, f) * (1.0 - smoothstep(0.78, 0.95, f));
+  float vein = smoothstep(0.014, 0.0, abs(f - 0.62));
 
   vec3 col = base;
-  col = mix(col, ink1, silk * 0.85);
-  col += ink2 * ridge * (0.06 + 0.5 * lightWide);
-  col += ink2 * pow(silk, 3.0) * light * 0.38;
-  col += ember * pow(ridge, 2.0) * (0.04 + 0.6 * lightWide) * 0.55;
-  col += ember * light * 0.055;
-  col += ink2 * vein * 0.22 * (0.25 + lightWide);
+  col = mix(col, ink1, silk * 0.9);
+  col += ink2 * ridge * (0.16 + 0.7 * lightWide);
+  col += ink2 * pow(silk, 3.0) * light * 0.55;
+  col += ember * pow(ridge, 2.0) * (0.10 + 0.85 * lightWide) * 0.7;
+  col += ember * light * 0.09;
+  col += ink2 * vein * 0.38 * (0.35 + lightWide);
 
   // Vignette toward the edges, slightly heavier at the bottom.
   col *= 1.0 - 0.52 * smoothstep(0.35, 1.2, length(uv * vec2(0.86, 1.05)));

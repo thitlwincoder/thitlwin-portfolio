@@ -31,7 +31,7 @@ export function CaseStudy({ project, nextProject }: { project: Project; nextProj
                 {project.index} — {project.year}
               </p>
               <h1 className="display-hero mt-6 text-balance">{project.title}</h1>
-              <p className="mt-6 max-w-2xl font-display text-2xl leading-tight text-ink/80 sm:text-3xl">
+              <p className="mt-6 max-w-2xl font-display text-xl font-medium leading-snug tracking-tight text-ink/80 sm:text-2xl">
                 {project.tagline}
               </p>
             </div>
@@ -92,7 +92,8 @@ export function CaseStudy({ project, nextProject }: { project: Project; nextProj
                     alt={project.cover.alt}
                     width={project.cover.width}
                     height={project.cover.height}
-                    priority
+                    preload
+                    loading="eager"
                     sizes="(min-width: 640px) 400px, 88vw"
                     className="h-auto max-h-[34rem] w-auto max-w-full object-contain"
                   />
@@ -103,7 +104,7 @@ export function CaseStudy({ project, nextProject }: { project: Project; nextProj
         </div>
 
         <div className="shell mt-20 sm:mt-28">
-          <p className="reveal max-w-4xl font-display text-[clamp(1.65rem,2.9vw,2.7rem)] leading-[1.18] text-ink/90">
+          <p className="reveal max-w-4xl font-display text-[clamp(1.45rem,2.5vw,2.3rem)] font-medium leading-[1.25] tracking-[-0.02em] text-ink/90">
             {project.intro}
           </p>
         </div>
@@ -120,7 +121,7 @@ export function CaseStudy({ project, nextProject }: { project: Project; nextProj
           <div className="reveal mt-12 grid grid-cols-2 gap-x-6 gap-y-10 sm:gap-x-10 lg:grid-cols-4">
             {project.outcome.map((stat) => (
               <div key={stat.label} className="border-t pt-5">
-                <p className="font-display text-6xl leading-none text-[color:var(--project-accent)] sm:text-7xl">
+                <p className="font-display text-6xl font-semibold leading-none tracking-tight text-[color:var(--project-accent)] sm:text-7xl">
                   {stat.value}
                 </p>
                 <p className="mt-4 max-w-[19ch] text-sm leading-relaxed text-ink/65">{stat.label}</p>
