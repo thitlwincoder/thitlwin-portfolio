@@ -1,20 +1,29 @@
 import type { Metadata, Viewport } from "next";
-import { Geist, JetBrains_Mono } from "next/font/google";
+import { Klee_One, Shippori_Mincho, Zen_Maru_Gothic } from "next/font/google";
 import "./globals.css";
 import { Footer } from "@/components/footer";
 import { Grain } from "@/components/grain";
 import { Nav, SkipLink } from "@/components/nav";
 import { site } from "@/content/site";
 
-const geist = Geist({
+const shippori = Shippori_Mincho({
   subsets: ["latin"],
-  variable: "--font-geist",
+  weight: ["500", "600", "700"],
+  variable: "--font-shippori",
   display: "swap",
 });
 
-const jetbrains = JetBrains_Mono({
+const zenMaru = Zen_Maru_Gothic({
   subsets: ["latin"],
-  variable: "--font-jetbrains",
+  weight: ["400", "500", "700"],
+  variable: "--font-zen-maru",
+  display: "swap",
+});
+
+const klee = Klee_One({
+  subsets: ["latin"],
+  weight: ["400", "600"],
+  variable: "--font-klee",
   display: "swap",
 });
 
@@ -56,8 +65,8 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#0c0b0a",
-  colorScheme: "dark",
+  themeColor: "#f6efe0",
+  colorScheme: "light",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
@@ -65,7 +74,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html
       lang="en"
       data-scroll-behavior="smooth"
-      className={`${geist.variable} ${jetbrains.variable}`}
+      className={`${shippori.variable} ${zenMaru.variable} ${klee.variable}`}
     >
       <body>
         <div id="top" />
