@@ -106,8 +106,9 @@ function Crow({
   const foldOpacity = perched ? 1 : 0;
   return (
     <g className="hero-crow" style={{ opacity }}>
-      <g transform={`translate(${x} ${y}) scale(${s})`}>
-        <g className="hero-crow-body" transform={perched ? "rotate(-16)" : undefined}>
+      <g className="hero-crow-flip">
+        <g transform={`translate(${x} ${y}) scale(${s})`}>
+          <g className="hero-crow-body" transform={perched ? "rotate(-16)" : undefined}>
           {/* far wing, spread slightly apart */}
           <g transform="translate(1 -2) rotate(-16)">
             <g className="hero-bird-wing hero-bird-wing--far" opacity={wingOpacity}>
@@ -181,6 +182,7 @@ function Crow({
               <path d="M -4 -5 C -10 -15, -19 -27, -29 -37 C -24 -26, -16 -14, -9 -5 Z" fill="#485a6d" opacity="0.7" />
               <path d="M -34 -44 C -28 -36, -22 -27, -18 -20 C -23 -27, -29 -36, -34 -44 Z" fill="#141a1f" opacity="0.85" />
             </g>
+          </g>
           </g>
         </g>
       </g>

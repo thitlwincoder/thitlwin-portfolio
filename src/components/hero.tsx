@@ -84,6 +84,8 @@ export function Hero() {
       type Agent = {
         cfg: (typeof CROWS)[number];
         el: SVGGElement;
+        flip: SVGGElement | null;
+        flipScale: number;
         body: SVGGElement | null;
         wings: SVGGElement[];
         folds: SVGGElement[];
@@ -152,6 +154,7 @@ export function Hero() {
         a.flapLeft = rand(0.8, 1.5);
         a.glideLeft = 0;
         a.wingClock = 0;
+        a.flipScale = fromLeft ? 1 : -1;
       };
 
       gsap.utils.toArray<SVGGElement>(".hero-crow").forEach((el, i) => {
@@ -160,6 +163,8 @@ export function Hero() {
         const agent: Agent = {
           cfg,
           el,
+          flip: el.querySelector<SVGGElement>(".hero-crow-flip"),
+          flipScale: 1,
           body: el.querySelector<SVGGElement>(".hero-crow-body"),
           wings: Array.from(el.querySelectorAll<SVGGElement>(".hero-bird-wing")),
           folds: Array.from(el.querySelectorAll<SVGGElement>(".hero-crow-fold")),
@@ -187,6 +192,12 @@ export function Hero() {
           wingAlpha: cfg.perched ? 0 : 1,
           foldAlpha: cfg.perched ? 1 : 0,
         };
+        if (cfg.perched) {
+          agent.heading = 0;
+          agent.flipScale = 1;
+        } else {
+          agent.flipScale = Math.cos(agent.heading * RAD) >= 0 ? 1 : -1;
+        }
         if (!cfg.present) {
           agent.x = -400;
           agent.y = -400;
@@ -283,8 +294,9 @@ export function Hero() {
               a.flapLeft = rand(0.9, 1.4);
               a.glideLeft = 0;
               a.wingClock = 0;
-              a.speed = cfg.speed * 0.4;
+              a.speed = cfg.speed * 0.45;
               a.wanderLeft = 0;
+              a.heading = a.flipScale >= 0 ? rand(-20, 20) : 180 + rand(-20, 20);
             }
             continue;
           }
@@ -360,6 +372,16 @@ export function Hero() {
           a.opacity += (targetOpacity - a.opacity) * Math.min(1, dt * 6);
 
           const wantPerched = a.perched;
+          const facing = Math.cos(a.heading * RAD) >= 0 ? 1 : -1;
+          if (!wantPerched) {
+            a.flipScale += (facing - a.flipScale) * Math.min(1, dt * 13);
+            if (Math.abs(a.flipScale - facing) < 0.02) a.flipScale = facing;
+          }
+          let pitch = 0;
+          if (!wantPerched) {
+            const folded = Math.atan2(Math.sin(a.heading * RAD), Math.abs(Math.cos(a.heading * RAD))) / RAD;
+            pitch = clamp(folded * 0.72 + a.bank * 0.6 * facing, -42, 42);
+          }
           a.foldAlpha += ((wantPerched ? 1 : 0) - a.foldAlpha) * Math.min(1, dt * 9);
           a.wingAlpha += ((wantPerched ? 0 : 1) - a.wingAlpha) * Math.min(1, dt * 9);
           a.bodyRot += ((wantPerched ? -16 : 0) - a.bodyRot) * Math.min(1, dt * 7);
@@ -394,9 +416,10 @@ export function Hero() {
           gsap.set(a.el, {
             x: a.x - cfg.x,
             y: a.y - cfg.y,
-            rotation: wantPerched ? 0 : a.heading + a.bank,
+            rotation: wantPerched ? 0 : pitch,
             autoAlpha: a.opacity,
           });
+          if (a.flip) gsap.set(a.flip, { scaleX: a.flipScale });
           if (a.body) gsap.set(a.body, { rotation: a.bodyRot, y: bob });
           if (a.wings[0]) gsap.set(a.wings[0], { rotation: farAngle, autoAlpha: a.wingAlpha });
           if (a.wings[1]) gsap.set(a.wings[1], { rotation: wingAngle, autoAlpha: a.wingAlpha });
