@@ -1,6 +1,6 @@
 export default function Home() {
   return (
-    <main className="shell flex min-h-svh items-center">
+    <main id="main" className="shell pt-40">
       <h1 className="display-hero">
         Thit Lwin <em>— portfolio</em>
       </h1>

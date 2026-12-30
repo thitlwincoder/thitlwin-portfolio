@@ -6,6 +6,10 @@ import {
   Noto_Sans_Myanmar,
 } from "next/font/google";
 import "./globals.css";
+import { Footer } from "@/components/footer";
+import { Grain } from "@/components/grain";
+import { Nav, SkipLink } from "@/components/nav";
+import { LangProvider } from "@/lib/i18n";
 
 const instrument = Instrument_Serif({
   subsets: ["latin"],
@@ -83,7 +87,16 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       lang="en"
       className={`${instrument.variable} ${interTight.variable} ${jetbrains.variable} ${notoMyanmar.variable}`}
     >
-      <body>{children}</body>
+      <body>
+        <LangProvider>
+          <div id="top" />
+          <SkipLink />
+          <Nav />
+          {children}
+          <Footer />
+          <Grain />
+        </LangProvider>
+      </body>
     </html>
   );
 }
