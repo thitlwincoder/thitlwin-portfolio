@@ -372,7 +372,11 @@ function fillBelow(ctx: Ctx, pts: Pt[], gradient: CanvasGradient | string, botto
 }
 
 function paintHills(ctx: Ctx, rng: Rng) {
-  // ---------------- Hill A (left / centre) ----------------
+  const hillLight = ["#a6cf86", "#b8d993", "#c9e2a0", "#98c47c", "#d6e9a8"];
+  const hillMid = ["#76b074", "#68a56c", "#5a9966", "#84ba78"];
+  const hillDark = ["#3f8058", "#478a5c", "#357551", "#2f6c4d"];
+
+  /* -------- Hill A (left / centre): far meadow painted with fine grass strokes -------- */
   const gA = ctx.createLinearGradient(0, 560, 0, 900);
   gA.addColorStop(0, "#b3d697");
   gA.addColorStop(0.3, "#88ba7b");
@@ -380,17 +384,51 @@ function paintHills(ctx: Ctx, rng: Rng) {
   gA.addColorStop(1, "#3f7850");
   fillBelow(ctx, HILL_A, gA);
 
-  for (let x = -20; x < 1120; x += 16) {
-    const y = crestY(HILL_A, x);
-    dab(ctx, x + range(rng, -6, 6), y + range(rng, 4, 12), range(rng, 20, 40), pick(rng, ["#d4e7a4", "#c4df98", "#e1efb4"]), range(rng, 0.3, 0.55), 1, rng() * 6, 2.2);
-    dab(ctx, x + range(rng, -10, 10), y + range(rng, 30, 50), range(rng, 30, 60), pick(rng, ["#6fae6e", "#57945f", "#80b877"]), range(rng, 0.25, 0.45), 1, rng() * 6, 2.2);
+  // sunlit rim: dense short strokes walking the crest
+  for (let x = -20; x < 1120; x += 1.9) {
+    const top = crestY(HILL_A, x);
+    for (let k = 0; k < 2; k++) {
+      blade(
+        ctx,
+        x + range(rng, -1, 1),
+        top + range(rng, 2, 10),
+        range(rng, 4, 9),
+        range(rng, 0.4, 3.4),
+        pick(rng, ["#dcefa6", "#cfe595", "#c0dc8c", "#e8f3bc"]),
+        range(rng, 1.1, 1.8),
+        range(rng, 0.5, 0.82),
+      );
+    }
   }
+  // meadow body: short grass strokes with light and shadow waves
+  for (let i = 0; i < 1200; i++) {
+    const x = range(rng, -20, 1110);
+    const top = crestY(HILL_A, x);
+    const d = rng();
+    const y = top + 2 + d * (900 - top);
+    const swath = Math.sin(x * 0.011 + y * 0.018) * 0.55 + Math.sin(x * 0.026 - y * 0.012 + 1.1) * 0.45;
+    let color: string;
+    if (d < 0.3) color = swath > -0.1 ? pick(rng, hillLight) : pick(rng, hillMid);
+    else if (d < 0.62) color = swath > 0.15 ? pick(rng, hillLight) : swath < -0.25 ? pick(rng, hillDark) : pick(rng, hillMid);
+    else color = swath > 0.2 ? pick(rng, hillMid) : pick(rng, hillDark);
+    blade(
+      ctx,
+      x,
+      y,
+      range(rng, 4, 8) + (1 - d) * 2,
+      range(rng, 0.4, 3.6),
+      color,
+      range(rng, 1.0, 1.8),
+      range(rng, 0.28, 0.6),
+    );
+  }
+  // soft contour bands hugging the slope
   for (let b = 0; b < 6; b++) {
     const yBase = 640 + b * 34;
     ctx.save();
-    ctx.globalAlpha = 0.16 + (b % 2) * 0.06;
+    ctx.globalAlpha = 0.1 + (b % 2) * 0.04;
     ctx.strokeStyle = b % 2 ? "#d9e59b" : "#3f7c53";
-    ctx.lineWidth = 16 + (b % 3) * 6;
+    ctx.lineWidth = 14 + (b % 3) * 6;
     ctx.lineCap = "round";
     ctx.beginPath();
     ctx.moveTo(-40, yBase - 30);
@@ -398,14 +436,8 @@ function paintHills(ctx: Ctx, rng: Rng) {
     ctx.stroke();
     ctx.restore();
   }
-  for (let i = 0; i < 520; i++) {
-    const x = range(rng, -20, 1100);
-    const top = crestY(HILL_A, x);
-    const y = range(rng, top + 8, 900);
-    dab(ctx, x, y, range(rng, 6, 20), pick(rng, ["#8ebf7f", "#6ca56c", "#4f8b5c", "#a9cd8b", "#3f7a53"]), range(rng, 0.14, 0.34), 2, rng() * 6, range(rng, 1.4, 2.6));
-  }
 
-  // ---------------- Hill B (right; railway embankment hill) ----------------
+  /* -------- Hill B (right; railway embankment hill): same fine far-meadow language -------- */
   const hillB = buildHillB();
   const gB = ctx.createLinearGradient(0, 620, 0, 920);
   gB.addColorStop(0, "#86b772");
@@ -414,25 +446,55 @@ function paintHills(ctx: Ctx, rng: Rng) {
   gB.addColorStop(1, "#326747");
   fillBelow(ctx, hillB, gB);
 
-  for (let x = 540; x < 1630; x += 16) {
-    const y = crestY(hillB, x);
-    dab(ctx, x + range(rng, -6, 6), y + range(rng, 4, 12), range(rng, 20, 38), pick(rng, ["#d6e9a5", "#bfdb93", "#e4f0b6"]), range(rng, 0.25, 0.48), 1, rng() * 6, 2.2);
-    dab(ctx, x + range(rng, -8, 8), y + range(rng, 34, 62), range(rng, 34, 64), pick(rng, ["#6aa76b", "#55925e", "#7bb375"]), range(rng, 0.22, 0.42), 1, rng() * 6, 2.4);
+  for (let x = 520; x < 1640; x += 1.9) {
+    const top = crestY(hillB, x);
+    for (let k = 0; k < 2; k++) {
+      blade(
+        ctx,
+        x + range(rng, -1, 1),
+        top + range(rng, 2, 10),
+        range(rng, 4, 9),
+        range(rng, 0.4, 3.4),
+        pick(rng, ["#dcefa6", "#cfe595", "#c0dc8c", "#e8f3bc"]),
+        range(rng, 1.1, 1.8),
+        range(rng, 0.5, 0.82),
+      );
+    }
   }
-  for (let i = 0; i < 16; i++) {
-    dab(ctx, range(rng, 820, 1220), range(rng, 760, 820), range(rng, 70, 120), "#123a27", 0.1, 0, 0, 2.6);
-  }
-  for (let i = 0; i < 700; i++) {
+  for (let i = 0; i < 1500; i++) {
     const x = range(rng, 500, 1640);
     const top = crestY(hillB, x);
-    const y = range(rng, top + 10, 900);
-    dab(ctx, x, y, range(rng, 6, 22), pick(rng, ["#7db377", "#5b9861", "#43804f", "#9cc684", "#34704a"]), range(rng, 0.14, 0.36), 2, rng() * 6, range(rng, 1.4, 2.6));
+    const d = rng();
+    const y = top + 2 + d * (900 - top);
+    const swath = Math.sin(x * 0.01 + y * 0.018 + 0.6) * 0.55 + Math.sin(x * 0.025 - y * 0.012) * 0.45;
+    let color: string;
+    if (d < 0.32) color = swath > -0.05 ? pick(rng, hillLight) : pick(rng, hillMid);
+    else if (d < 0.64) color = swath > 0.15 ? pick(rng, hillLight) : swath < -0.25 ? pick(rng, hillDark) : pick(rng, hillMid);
+    else color = swath > 0.2 ? pick(rng, hillMid) : pick(rng, hillDark);
+    blade(
+      ctx,
+      x,
+      y,
+      range(rng, 4, 8) + (1 - d) * 2,
+      range(rng, 0.4, 3.6),
+      color,
+      range(rng, 1.0, 1.8),
+      range(rng, 0.28, 0.6),
+    );
   }
-  for (let i = 0; i < 110; i++) {
+  // far wildflowers (tiny clustered petals, never single round dots)
+  for (let i = 0; i < 75; i++) {
     const x = range(rng, 560, 1620);
     const top = crestY(hillB, x);
-    const y = range(rng, top + 22, 880);
-    dab(ctx, x, y, range(rng, 2.2, 4.6), pick(rng, ["#fff6df", "#f8e08a", "#f2a98c", "#ffffff"]), range(rng, 0.6, 0.92), 0);
+    const y = top + range(rng, 14, 90);
+    const tone = pick(rng, ["#fff6df", "#f8e08a", "#f2a98c", "#ffffff"]);
+    const rot = rng() * Math.PI * 2;
+    const r = range(rng, 0.9, 1.4);
+    for (let k = 0; k < 4; k++) {
+      const a = rot + (k / 4) * Math.PI * 2;
+      dab(ctx, x + Math.cos(a) * r, y + Math.sin(a) * r * 0.8, r * 0.75, tone, range(rng, 0.55, 0.8), 2, a, 1.35);
+    }
+    dab(ctx, x, y, r * 0.5, "#f0c14e", 0.8, 0);
   }
 }
 
