@@ -37,14 +37,42 @@ type Puff = {
   life: number;
   r: number;
   seed: number;
+  smoke: boolean;
 };
 
 function drawSteam(ctx: CanvasRenderingContext2D, puff: Puff, t: number) {
   const alpha = Math.pow(1 - t, 1.25) * smooth(0, 0.12, t);
   if (alpha <= 0.01) return;
   const r = puff.r * (0.55 + t * 1.9);
-  dab(ctx, puff.x, puff.y, r, "#f8f4ea", alpha * 0.92, 1, puff.seed, 1.08);
-  dab(ctx, puff.x - r * 0.22, puff.y - r * 0.18, r * 0.62, "#fffdf6", alpha * 0.7, 1, puff.seed + 1.7, 1.12);
+  const body = puff.smoke ? "#d9d5c9" : "#f8f4ea";
+  const hi = puff.smoke ? "#ece8dc" : "#fffdf6";
+  dab(ctx, puff.x, puff.y, r, body, alpha * 0.92, 1, puff.seed, 1.08);
+  dab(ctx, puff.x - r * 0.22, puff.y - r * 0.18, r * 0.62, hi, alpha * 0.7, 1, puff.seed + 1.7, 1.12);
+}
+
+/** Soft contact shadow under the train so it sits on the rails. */
+function drawShadow(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  angleDeg: number,
+  alpha: number,
+) {
+  if (alpha <= 0.01) return;
+  ctx.save();
+  ctx.globalAlpha = alpha;
+  ctx.translate(x, y);
+  ctx.rotate((angleDeg * Math.PI) / 180);
+  ctx.scale(1, 0.075);
+  const g = ctx.createRadialGradient(0, 0, 95, 0, 0, 215);
+  g.addColorStop(0, "rgba(8, 20, 15, 0.52)");
+  g.addColorStop(0.7, "rgba(8, 20, 15, 0.34)");
+  g.addColorStop(1, "rgba(8, 20, 15, 0)");
+  ctx.fillStyle = g;
+  ctx.beginPath();
+  ctx.arc(0, 0, 215, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.restore();
 }
 
 function drawParked(motion: CanvasRenderingContext2D, sprite: HTMLCanvasElement) {
@@ -52,9 +80,10 @@ function drawParked(motion: CanvasRenderingContext2D, sprite: HTMLCanvasElement)
   const pt = heroTrackAt(PARK_P);
   const a = (pt.angle * Math.PI) / 180;
   const bx = pt.x;
-  const by = pt.y - 3;
+  const by = pt.y - 1.6;
   const cx = bx + TRAIN_CHIMNEY.x * Math.cos(a) - TRAIN_CHIMNEY.y * Math.sin(a);
   const cy = by + TRAIN_CHIMNEY.x * Math.sin(a) + TRAIN_CHIMNEY.y * Math.cos(a);
+  drawShadow(motion, pt.x + 4, pt.y + 5.5, pt.angle, 0.95);
   // a few still wisps of steam
   const wisps: [number, number, number, number][] = [
     [4, -6, 10, 0.55],
@@ -151,13 +180,17 @@ export function HeroPaint() {
           let nextSpawnX = 0;
           let lastX = 0;
           let lastT = 0;
+          let burstLeft = 0;
 
           const render = (p: number, dt: number) => {
             mctx.clearRect(0, MOTION_TOP, HERO_W, MOTION_H);
             const pt = heroTrackAt(p);
             const bx = pt.x;
-            const by = pt.y - 3;
-            if (Math.abs(bx - lastX) > 400) nextSpawnX = bx + 8;
+            const by = pt.y - 1.6;
+            if (Math.abs(bx - lastX) > 400) {
+              nextSpawnX = bx + 8;
+              burstLeft = 0;
+            }
             lastX = bx;
             const fade = smooth(0.045, 0.1, p) * (1 - smooth(0.9, 0.955, p));
 
@@ -167,6 +200,7 @@ export function HeroPaint() {
                 const cx = bx + TRAIN_CHIMNEY.x * Math.cos(a) - TRAIN_CHIMNEY.y * Math.sin(a);
                 const cy = by + TRAIN_CHIMNEY.x * Math.sin(a) + TRAIN_CHIMNEY.y * Math.cos(a);
                 while (nextSpawnX <= bx) {
+                  // chuff: 3–4 puffs close together, then a gap between beats
                   puffs.push({
                     x: cx + (Math.random() - 0.5) * 4,
                     y: cy + (Math.random() - 0.5) * 4,
@@ -174,10 +208,17 @@ export function HeroPaint() {
                     vy: -28 - Math.random() * 16,
                     age: 0,
                     life: 2.4 + Math.random() * 1.3,
-                    r: 5.2 + Math.random() * 3,
+                    r: 5.2 + Math.random() * 3 + (burstLeft === 0 ? 1.5 : 0),
                     seed: Math.random() * 6,
+                    smoke: burstLeft === 0 && Math.random() < 0.5,
                   });
-                  nextSpawnX += 28;
+                  if (burstLeft >= 3) {
+                    burstLeft = 0;
+                    nextSpawnX += 56;
+                  } else {
+                    burstLeft += 1;
+                    nextSpawnX += 13;
+                  }
                 }
               }
             }
@@ -195,7 +236,12 @@ export function HeroPaint() {
               drawSteam(mctx, f, f.age / f.life);
             }
 
-            if (fade > 0.002) drawTrain(mctx, sprite, bx, by, pt.angle, fade);
+            drawShadow(mctx, bx + 4, pt.y + 5.5, pt.angle, fade * 0.95);
+            if (fade > 0.002) {
+              const nowMs = performance.now();
+              const bob = Math.sin(nowMs / 95) * 0.32 + Math.sin(nowMs / 53) * 0.16;
+              drawTrain(mctx, sprite, bx, by + bob, pt.angle, fade);
+            }
           };
 
           const tween = gsap.to(state, {

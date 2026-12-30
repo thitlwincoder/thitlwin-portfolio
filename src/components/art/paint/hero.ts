@@ -1278,87 +1278,339 @@ function paintStation(ctx: Ctx, rng: Rng) {
 }
 
 function paintTrack(ctx: Ctx, rng: Rng) {
-  const xy = (x: number, off = 0): Pt => {
-    const y = heroTrackY(x);
-    const slope = (heroTrackY(x + 4) - heroTrackY(x - 4)) / 8;
-    return [x, y + off * slope];
-  };
-
-  const trace = (offset: number) => {
-    ctx.beginPath();
-    for (let x = -60; x <= 1680; x += 12) {
-      const [px, py] = xy(x, offset);
-      if (x === -60) ctx.moveTo(px, py);
-      else ctx.lineTo(px, py);
-    }
-  };
-
-  // soft ground shadow under the embankment
-  ctx.save();
-  ctx.lineCap = "round";
-  ctx.strokeStyle = "rgba(20, 56, 38, 0.35)";
-  ctx.lineWidth = 26;
-  trace(6);
-  ctx.stroke();
-
-  // ballast shoulder
-  ctx.strokeStyle = "#c6b396";
-  ctx.lineWidth = 20;
-  trace(0);
-  ctx.stroke();
-  ctx.strokeStyle = "#d9c8a8";
-  ctx.lineWidth = 15;
-  trace(0);
-  ctx.stroke();
-  ctx.restore();
-
-  // gravel texture + edge grass dabs
-  for (let x = -40; x <= 1670; x += 9) {
-    const y = heroTrackY(x);
-    dab(ctx, x + range(rng, -4, 4), y + range(rng, -9, 9), range(rng, 1.6, 3.4), pick(rng, ["#a8946f", "#efe1c4", "#8e7c62", "#f6ecd4"]), range(rng, 0.3, 0.6), 0, 0, 1.5);
-    if (rng() < 0.35) {
-      blade(ctx, x + range(rng, -6, 6), y + range(rng, 11, 17), range(rng, 6, 13), range(rng, -5, 7), pick(rng, ["#4f8a57", "#639c60", "#3d7550"]), range(rng, 1, 1.8), 0.8);
-    }
-  }
-
-  // sleepers
-  ctx.save();
-  ctx.strokeStyle = "#66503e";
-  ctx.lineCap = "round";
-  for (let x = -50; x <= 1670; x += 11) {
-    const y = heroTrackY(x);
-    const slope = (heroTrackY(x + 4) - heroTrackY(x - 4)) / 8;
-    const nx = -slope;
-    const ny = 1;
-    const len = Math.hypot(nx, ny);
-    const ux = (nx / len) * 10;
-    const uy = (ny / len) * 10;
-    ctx.lineWidth = range(rng, 2.6, 3.6);
-    ctx.globalAlpha = range(rng, 0.6, 0.9);
-    ctx.beginPath();
-    ctx.moveTo(x - ux, y - uy);
-    ctx.lineTo(x + ux, y + uy);
-    ctx.stroke();
-  }
-  ctx.restore();
-
-  // two rails, each with a shadow line and a sunlit top
-  for (const side of [-6.2, 6.2]) {
+  const strokeLine = (offset: number, color: string, width: number, alpha = 1) => {
     ctx.save();
+    ctx.globalAlpha = alpha;
     ctx.lineCap = "round";
-    ctx.strokeStyle = "#3d3934";
-    ctx.lineWidth = 3.4;
-    trace(side + 1.4);
-    ctx.stroke();
-    ctx.strokeStyle = "#56504a";
-    ctx.lineWidth = 2.6;
-    trace(side);
-    ctx.stroke();
-    ctx.strokeStyle = "#e7e0d0";
-    ctx.lineWidth = 1;
-    trace(side - 1);
+    ctx.lineJoin = "round";
+    ctx.strokeStyle = color;
+    ctx.lineWidth = width;
+    ctx.beginPath();
+    for (let x = -60; x <= 1680; x += 10) {
+      const y = heroTrackY(x) + offset;
+      if (x === -60) ctx.moveTo(x, y);
+      else ctx.lineTo(x, y);
+    }
     ctx.stroke();
     ctx.restore();
+  };
+
+  /* ---------------- side-on ballast embankment under the rail ---------------- */
+  ctx.save();
+  ctx.beginPath();
+  for (let x = -60; x <= 1680; x += 10) {
+    const y = heroTrackY(x) - 2;
+    if (x === -60) ctx.moveTo(x, y);
+    else ctx.lineTo(x, y);
+  }
+  for (let x = 1680; x >= -60; x -= 10) ctx.lineTo(x, heroTrackY(x) + 11);
+  ctx.closePath();
+  const bedGrad = ctx.createLinearGradient(0, 628, 0, 772);
+  bedGrad.addColorStop(0, "#cfbfa0");
+  bedGrad.addColorStop(0.55, "#b5a486");
+  bedGrad.addColorStop(1, "#8c7f68");
+  ctx.fillStyle = bedGrad;
+  ctx.fill();
+  ctx.restore();
+
+  // soft ground shadow under the embankment lip
+  strokeLine(14, "rgba(18, 44, 32, 0.4)", 7, 1);
+  // sunlit crest of ballast just below the rail
+  strokeLine(-0.5, "#e8dabc", 3.4, 0.95);
+  strokeLine(1.8, "#b8a586", 5, 0.55);
+
+  // ballast face stones
+  const stones = ["#bfae8f", "#d9caab", "#efe3c8", "#8f7f66", "#a8967a", "#f7eed7", "#7f6f58"];
+  for (let x = -50; x <= 1670; x += 2.2) {
+    const ry = heroTrackY(x);
+    for (let k = 0; k < 2; k++) {
+      const dy = range(rng, 1.5, 10.5);
+      const fade = 1 - (dy - 1.5) / 10;
+      dab(
+        ctx,
+        x + range(rng, -1.4, 1.4),
+        ry + dy,
+        range(rng, 1.0, 2.5) * (0.7 + fade * 0.5),
+        pick(rng, stones),
+        range(rng, 0.38, 0.78),
+        1,
+        rng() * 6,
+        1.7,
+      );
+    }
+  }
+  for (let i = 0; i < 110; i++) {
+    const x = range(rng, -40, 1660);
+    const ry = heroTrackY(x);
+    dab(ctx, x, ry + range(rng, 2.5, 10.5), range(rng, 2.0, 3.6), pick(rng, stones), range(rng, 0.5, 0.82), 1, rng() * 6, 1.4);
+  }
+
+  /* ---------------- sleepers seen end-on, mostly tucked under the rail ---------------- */
+  for (let x = -48; x <= 1668; x += 12.5) {
+    const y = heroTrackY(x);
+    const slope = (heroTrackY(x + 4) - heroTrackY(x - 4)) / 8;
+    const tilt = slope * 4;
+    ctx.save();
+    ctx.lineCap = "round";
+    ctx.strokeStyle = "rgba(38, 30, 24, 0.55)";
+    ctx.lineWidth = 5.6;
+    ctx.beginPath();
+    ctx.moveTo(x - 0.4, y + 1.8);
+    ctx.lineTo(x - 0.4 + tilt * 0.3, y + 6.4);
+    ctx.stroke();
+    ctx.strokeStyle = pick(rng, ["#6f533c", "#7d5f44", "#86664a", "#5f4734", "#96755a"]);
+    ctx.lineWidth = range(rng, 3.8, 4.6);
+    ctx.beginPath();
+    ctx.moveTo(x, y + 1);
+    ctx.lineTo(x + tilt * 0.25, y + range(rng, 4.6, 5.8));
+    ctx.stroke();
+    ctx.strokeStyle = "rgba(226, 194, 140, 0.55)";
+    ctx.lineWidth = 1.1;
+    ctx.beginPath();
+    ctx.moveTo(x - 1.6, y + 1.4);
+    ctx.lineTo(x + 1.6, y + 1.4);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  /* ---------------- rails in side view: near rail proud, far rail peeking above ---------------- */
+  // far rail: narrow line of metal just above the near rail
+  strokeLine(-2.4, "rgba(40, 36, 33, 0.9)", 2.4);
+  strokeLine(-2.7, "rgba(150, 140, 125, 0.65)", 1.1);
+  ctx.save();
+  ctx.lineCap = "round";
+  ctx.strokeStyle = "rgba(246, 238, 220, 0.55)";
+  ctx.lineWidth = 0.9;
+  let fx = -30;
+  while (fx < 1650) {
+    const len = range(rng, 20, 90);
+    const x2 = Math.min(1650, fx + len);
+    ctx.globalAlpha = range(rng, 0.35, 0.7);
+    ctx.beginPath();
+    for (let x = fx; x <= x2; x += 8) {
+      const y = heroTrackY(x) - 3.1;
+      if (x === fx) ctx.moveTo(x, y);
+      else ctx.lineTo(x, y);
+    }
+    ctx.stroke();
+    fx = x2 + range(rng, 12, 34);
+  }
+  ctx.restore();
+
+  // near rail: shadow on the ballast, dark web, steel head, broken glint
+  strokeLine(2.3, "rgba(20, 17, 14, 0.55)", 4.8);
+  strokeLine(0.4, "#39342f", 3.8);
+  strokeLine(0, "#7b7165", 2.3);
+  ctx.save();
+  ctx.lineCap = "round";
+  ctx.strokeStyle = "#f6eedc";
+  ctx.lineWidth = 1.25;
+  let gx = -40;
+  while (gx < 1660) {
+    const len = range(rng, 24, 132);
+    const x2 = Math.min(1660, gx + len);
+    ctx.globalAlpha = range(rng, 0.55, 0.96);
+    ctx.beginPath();
+    for (let x = gx; x <= x2; x += 8) {
+      const y = heroTrackY(x) - 0.9;
+      if (x === gx) ctx.moveTo(x, y);
+      else ctx.lineTo(x, y);
+    }
+    ctx.stroke();
+    gx = x2 + range(rng, 8, 28);
+  }
+  ctx.restore();
+
+  // fishplated joints on the near rail
+  for (let jx = 130; jx < 1650; jx += 186) {
+    const y = heroTrackY(jx);
+    ctx.save();
+    ctx.lineCap = "round";
+    ctx.strokeStyle = "rgba(70, 42, 28, 0.62)";
+    ctx.lineWidth = 6.2;
+    ctx.beginPath();
+    ctx.moveTo(jx - 11, y + 0.6);
+    ctx.lineTo(jx + 11, y + 0.6);
+    ctx.stroke();
+    ctx.strokeStyle = "#2b2723";
+    ctx.lineWidth = 3.8;
+    ctx.beginPath();
+    ctx.moveTo(jx - 9, y + 0.6);
+    ctx.lineTo(jx + 9, y + 0.6);
+    ctx.stroke();
+    ctx.fillStyle = "#c7bcab";
+    for (const dx of [-5, 0, 5]) {
+      ctx.beginPath();
+      ctx.arc(jx + dx, y + 0.6, 1.05, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  /* ---------------- lineside: approach fence, semaphore, mile post ---------------- */
+  // weathered fence on the far side of the line, left of the station
+  const fencePosts: [number, number][] = [];
+  for (let x = 694; x <= 896; x += 38) {
+    const base = heroTrackY(x) - 17;
+    const top = base - 27;
+    ctx.save();
+    ctx.lineCap = "round";
+    ctx.strokeStyle = "#4a3626";
+    ctx.lineWidth = 4.2;
+    ctx.beginPath();
+    ctx.moveTo(x, base + 2);
+    ctx.lineTo(x, top);
+    ctx.stroke();
+    ctx.strokeStyle = "#a17952";
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.moveTo(x - 1, base);
+    ctx.lineTo(x - 1, top + 1);
+    ctx.stroke();
+    ctx.fillStyle = "#8d6746";
+    ctx.beginPath();
+    ctx.arc(x, top - 1.5, 2.4, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+    fencePosts.push([x, top]);
+  }
+  ctx.save();
+  ctx.lineCap = "round";
+  for (const [off, color] of [
+    [8, "#6f5138"],
+    [18, "#7d5c40"],
+  ] as [number, string][]) {
+    ctx.strokeStyle = color;
+    ctx.lineWidth = 2.8;
+    ctx.beginPath();
+    for (let x = 684; x <= 906; x += 10) {
+      const y = heroTrackY(x) - 17 - off;
+      if (x === 694) ctx.moveTo(x, y);
+      else ctx.lineTo(x, y);
+    }
+    ctx.stroke();
+    ctx.strokeStyle = "rgba(224, 190, 146, 0.4)";
+    ctx.lineWidth = 0.9;
+    ctx.beginPath();
+    for (let x = 684; x <= 906; x += 10) {
+      const y = heroTrackY(x) - 17 - off - 1.2;
+      if (x === 694) ctx.moveTo(x, y);
+      else ctx.lineTo(x, y);
+    }
+    ctx.stroke();
+  }
+  ctx.restore();
+
+  // semaphore signal before the station
+  {
+    const sx = 920;
+    const base = heroTrackY(sx) - 20;
+    const top = base - 98;
+    ctx.save();
+    ctx.lineCap = "round";
+    // post
+    ctx.strokeStyle = "#4c4238";
+    ctx.lineWidth = 4.4;
+    ctx.beginPath();
+    ctx.moveTo(sx, base);
+    ctx.lineTo(sx, top);
+    ctx.stroke();
+    ctx.strokeStyle = "rgba(206, 186, 156, 0.55)";
+    ctx.lineWidth = 1.4;
+    ctx.beginPath();
+    ctx.moveTo(sx - 1.5, base - 2);
+    ctx.lineTo(sx - 1.5, top + 2);
+    ctx.stroke();
+    // ladder rungs
+    ctx.strokeStyle = "rgba(60, 50, 40, 0.6)";
+    ctx.lineWidth = 1.1;
+    for (let ly = base - 14; ly > top + 26; ly -= 9) {
+      ctx.beginPath();
+      ctx.moveTo(sx - 5, ly);
+      ctx.lineTo(sx, ly - 2);
+      ctx.stroke();
+    }
+    // finial
+    ctx.fillStyle = "#3f372f";
+    ctx.beginPath();
+    ctx.arc(sx, top - 3, 3.4, 0, Math.PI * 2);
+    ctx.fill();
+    // arm (red with cream stripe), drooping at "caution"
+    ctx.save();
+    ctx.translate(sx, top + 16);
+    ctx.rotate(-0.38);
+    ctx.fillStyle = "#c2503a";
+    ctx.beginPath();
+    ctx.roundRect(-31, -4.4, 31, 8.8, 2.5);
+    ctx.fill();
+    ctx.fillStyle = "#f4e7cb";
+    ctx.fillRect(-20, -4.4, 6.5, 8.8);
+    ctx.fillStyle = "rgba(255, 255, 255, 0.25)";
+    ctx.fillRect(-31, -4.4, 31, 1.6);
+    ctx.restore();
+    ctx.fillStyle = "#3f372f";
+    ctx.beginPath();
+    ctx.arc(sx, top + 16, 2.6, 0, Math.PI * 2);
+    ctx.fill();
+    // spectacle + lamp
+    ctx.fillStyle = "#2f2c28";
+    ctx.beginPath();
+    ctx.roundRect(sx + 2, top + 20, 11, 14, 3);
+    ctx.fill();
+    ctx.fillStyle = "#ffe5a4";
+    ctx.beginPath();
+    ctx.arc(sx + 8, top + 27, 3.2, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = "rgba(255, 229, 164, 0.28)";
+    ctx.beginPath();
+    ctx.arc(sx + 8, top + 27, 9, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
+
+  // small white mile post on the near shoulder
+  {
+    const mx = 486;
+    const my = heroTrackY(mx) + 16;
+    ctx.save();
+    ctx.fillStyle = "rgba(28, 46, 34, 0.35)";
+    ctx.beginPath();
+    ctx.ellipse(mx + 3, my + 2, 9, 3, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = "#f1e9d6";
+    ctx.beginPath();
+    ctx.roundRect(mx - 4.5, my - 20, 9, 22, 3);
+    ctx.fill();
+    ctx.fillStyle = "rgba(120, 104, 82, 0.55)";
+    ctx.fillRect(mx - 4.5, my - 20, 3, 22);
+    ctx.fillStyle = "#5c5040";
+    ctx.fillRect(mx - 3, my - 14, 6, 1.4);
+    ctx.fillRect(mx - 2, my - 10, 4, 5);
+    ctx.fillStyle = "rgba(255, 255, 255, 0.65)";
+    ctx.fillRect(mx - 1.5, my - 19, 4, 16);
+    ctx.restore();
+  }
+
+  // weeds and tiny wildflowers growing up from the foot of the embankment
+  for (let i = 0; i < 160; i++) {
+    const x = range(rng, -30, 1650);
+    const y = heroTrackY(x) + range(rng, 9.5, 13);
+    const blades = Math.round(range(rng, 2, 4));
+    for (let k = 0; k < blades; k++) {
+      blade(
+        ctx,
+        x + range(rng, -5, 5),
+        y + range(rng, -1, 2),
+        range(rng, 7, 17),
+        range(rng, -5, 8),
+        pick(rng, ["#4f8a57", "#639c60", "#3d7550", "#7fb271", "#2f6847"]),
+        range(rng, 1, 1.7),
+        range(rng, 0.7, 0.9),
+      );
+    }
+    if (rng() < 0.18) {
+      dab(ctx, x, y - range(rng, 6, 13), range(rng, 1.7, 2.6), pick(rng, ["#fffaf0", "#f8e28c", "#f4a58c"]), 0.95, 0);
+    }
   }
 }
 
@@ -1366,107 +1618,338 @@ function paintTrack(ctx: Ctx, rng: Rng) {
 /*  Foreground meadow                                                  */
 /* ------------------------------------------------------------------ */
 
-const FLOWER_COLS = ["#fffaf0", "#f8e28c", "#e8654f", "#f4a58c", "#ffffff"];
-
 function paintFlower(ctx: Ctx, rng: Rng, x: number, y: number, size: number, color: string) {
-  blade(ctx, x, y + size * 2.6, size * 2.6, range(rng, -5, 7), pick(rng, ["#2f6647", "#3d7a52", "#4c8a5b"]), range(rng, 1.4, 2.2), 0.9);
-  const petals = color === "#e8654f" ? 5 : 7;
-  for (let i = 0; i < petals; i++) {
-    const a = (i / petals) * Math.PI * 2 + rng() * 0.3;
+  const stemLen = size * 2.5;
+  blade(ctx, x, y + stemLen, stemLen, range(rng, 0, 7), pick(rng, ["#2f6647", "#3d7a52", "#4c8a5b"]), range(rng, 1.3, 2), 0.9);
+  // small leaves on the stem
+  for (let k = 0; k < 2; k++) {
+    const ly = y + range(rng, 0.9, 1.9) * size;
     dab(
       ctx,
-      x + Math.cos(a) * size * 0.85,
-      y + Math.sin(a) * size * 0.7,
-      size * 0.78,
-      color,
-      range(rng, 0.82, 0.98),
-      0,
-      a,
-      range(rng, 1.1, 1.5),
+      x + range(rng, -1.2, 1.2) * size,
+      ly,
+      size * 0.8,
+      pick(rng, ["#3d7a52", "#4c8a5b", "#2f6647"]),
+      0.85,
+      2,
+      range(rng, 0.4, 1.1) + (k === 0 ? -0.5 : 0.5),
+      1.15,
     );
   }
-  if (color !== "#e8654f") {
-    dab(ctx, x, y, size * 0.55, "#f2c24e", 0.95, 0);
-    dab(ctx, x - size * 0.1, y - size * 0.1, size * 0.26, "#fbe28e", 0.8, 0);
+  const poppy = color === "#e8654f";
+  const petals = poppy ? 4 : 7;
+  const rot = rng() * Math.PI * 2;
+  for (let i = 0; i < petals; i++) {
+    const a = rot + (i / petals) * Math.PI * 2;
+    dab(
+      ctx,
+      x + Math.cos(a) * size * 0.82,
+      y + Math.sin(a) * size * 0.66,
+      size * (poppy ? 0.86 : 0.64),
+      color,
+      range(rng, 0.84, 0.98),
+      0,
+      a,
+      poppy ? 1.22 : 1.42,
+    );
+  }
+  // soft upper-left petal light
+  dab(ctx, x - size * 0.2, y - size * 0.18, size * 0.42, "#fffdf4", 0.5, 0, 0, 1.2);
+  if (poppy) {
+    dab(ctx, x, y, size * 0.44, "#3d2a22", 0.95, 0);
+    dab(ctx, x - size * 0.09, y - size * 0.09, size * 0.18, "#7a5a44", 0.75, 0);
   } else {
-    dab(ctx, x, y, size * 0.42, "#3d2a22", 0.92, 0);
+    dab(ctx, x, y, size * 0.5, "#f2c24e", 0.96, 0);
+    dab(ctx, x - size * 0.1, y - size * 0.1, size * 0.25, "#fbe28e", 0.85, 0);
+    for (let i = 0; i < 4; i++) {
+      const a = rot + i * 1.6;
+      dab(ctx, x + Math.cos(a) * size * 0.28, y + Math.sin(a) * size * 0.22, size * 0.12, "#c98b35", 0.7, 0);
+    }
+  }
+}
+
+/** A fan-shaped grass tuft: back blades darker and shorter, front blades longer with a sunlit tip. */
+function paintGrassTuft(
+  ctx: Ctx,
+  rng: Rng,
+  x: number,
+  y: number,
+  len: number,
+  blades: number,
+  palette: string[],
+  rim = true,
+) {
+  const leanBase = range(rng, 5, 16);
+  for (let pass = 0; pass < 2; pass++) {
+    const count = pass === 0 ? Math.round(blades * 0.55) : blades;
+    for (let i = 0; i < count; i++) {
+      const t = count > 1 ? i / (count - 1) : 0.5;
+      const spread = (t - 0.5) * 2;
+      const bx = x + range(rng, -6, 6) + spread * 4;
+      const lenMul = (pass === 0 ? range(rng, 0.55, 0.82) : range(rng, 0.78, 1.14)) * (1 - Math.abs(spread) * 0.2);
+      const lean = leanBase + spread * len * range(rng, 0.45, 0.72);
+      const color = pass === 0 ? pick(rng, palette.slice(0, Math.max(2, palette.length - 2))) : pick(rng, palette);
+      blade(
+        ctx,
+        bx,
+        y + range(rng, -3, 4),
+        len * lenMul,
+        lean,
+        color,
+        range(rng, 1.5, pass === 0 ? 2.4 : 2.9),
+        pass === 0 ? range(rng, 0.6, 0.8) : range(rng, 0.78, 0.97),
+      );
+    }
+  }
+  if (rim && rng() < 0.6) {
+    blade(
+      ctx,
+      x + range(rng, -4, 4),
+      y,
+      len * range(rng, 0.85, 1.06),
+      leanBase + range(rng, 1, 11),
+      "#d6e796",
+      range(rng, 1.2, 1.8),
+      0.78,
+    );
+  }
+}
+
+function paintRock(ctx: Ctx, rng: Rng, x: number, y: number, r: number) {
+  ctx.fillStyle = "rgba(18, 40, 30, 0.4)";
+  ctx.beginPath();
+  ctx.ellipse(x + r * 0.25, y + r * 0.35, r * 1.25, r * 0.42, 0, 0, Math.PI * 2);
+  ctx.fill();
+  const g = ctx.createLinearGradient(x - r, y - r, x + r, y + r);
+  g.addColorStop(0, "#b7b19f");
+  g.addColorStop(0.55, "#8a8778");
+  g.addColorStop(1, "#56584f");
+  ctx.fillStyle = g;
+  ctx.beginPath();
+  ctx.moveTo(x - r, y + r * 0.32);
+  ctx.bezierCurveTo(x - r * 1.05, y - r * 0.2, x - r * 0.45, y - r * 0.8, x + r * 0.08, y - r * 0.78);
+  ctx.bezierCurveTo(x + r * 0.65, y - r * 0.76, x + r * 1.05, y - r * 0.22, x + r, y + r * 0.34);
+  ctx.closePath();
+  ctx.fill();
+  curve(ctx, [[x - r * 0.72, y - r * 0.34], [x - r * 0.15, y - r * 0.68], [x + r * 0.36, y - r * 0.62]], "#e7dfc7", 1.8, 0.55);
+  curve(ctx, [[x + r * 0.1, y - r * 0.2], [x + r * 0.34, y + r * 0.05]], "#4c4d45", 1.2, 0.45);
+  for (let i = 0; i < 7; i++) {
+    dab(
+      ctx,
+      x + range(rng, -r * 0.7, r * 0.5),
+      y + range(rng, -r * 0.1, r * 0.3),
+      range(rng, 2.4, 5),
+      pick(rng, ["#5a8f58", "#6fa464", "#467a4e"]),
+      range(rng, 0.5, 0.8),
+      2,
+      rng() * Math.PI,
+      1.5,
+    );
   }
 }
 
 function paintForeground(ctx: Ctx, rng: Rng) {
-  const gF = ctx.createLinearGradient(0, 760, 0, 920);
-  gF.addColorStop(0, "#5f9f5c");
-  gF.addColorStop(0.34, "#478a55");
-  gF.addColorStop(0.72, "#2f6a48");
-  gF.addColorStop(1, "#1f4f3a");
+  const gF = ctx.createLinearGradient(0, 760, 0, 930);
+  gF.addColorStop(0, "#6aa864");
+  gF.addColorStop(0.3, "#4f9159");
+  gF.addColorStop(0.68, "#33714b");
+  gF.addColorStop(1, "#1e4c39");
   fillBelow(ctx, HILL_FRONT, gF);
 
-  for (let x = -20; x < 1640; x += 14) {
+  // everything below is clipped to the foreground meadow so nothing bleeds up into the sky
+  ctx.save();
+  ctx.beginPath();
+  smoothPath(ctx, HILL_FRONT);
+  ctx.lineTo(HILL_FRONT[HILL_FRONT.length - 1][0], 950);
+  ctx.lineTo(HILL_FRONT[0][0], 950);
+  ctx.closePath();
+  ctx.clip();
+
+  /* ---------------- sunlit crest ---------------- */
+  for (let x = -20; x < 1640; x += 11) {
     const y = crestY(HILL_FRONT, x);
-    dab(ctx, x + range(rng, -5, 5), y + range(rng, 2, 10), range(rng, 20, 40), pick(rng, ["#d3e69e", "#c0db92", "#e2f0b4"]), range(rng, 0.28, 0.5), 1, rng() * 6, 2.3);
+    dab(
+      ctx,
+      x + range(rng, -5, 5),
+      y + range(rng, 1, 9),
+      range(rng, 18, 38),
+      pick(rng, ["#d6e99f", "#c3dd93", "#e6f2b8", "#b8d78a"]),
+      range(rng, 0.3, 0.55),
+      1,
+      rng() * 6,
+      2.3,
+    );
+    dab(
+      ctx,
+      x + range(rng, -8, 8),
+      y + range(rng, 16, 32),
+      range(rng, 26, 48),
+      pick(rng, ["#4f9459", "#5ca260", "#397b50"]),
+      range(rng, 0.22, 0.4),
+      1,
+      rng() * 6,
+      2.2,
+    );
+  }
+
+  /* ---------------- wind-combed light and shadow swaths ---------------- */
+  for (let band = 0; band < 6; band++) {
+    const baseY = 798 + band * 19;
+    const lightBand = band % 2 === 0;
+    for (let i = 0; i < 52; i++) {
+      const x = range(rng, -40, 1640);
+      const y = baseY + Math.sin(x * 0.006 + band * 1.7) * 9 + range(rng, -5, 5);
+      dab(
+        ctx,
+        x,
+        y,
+        range(rng, 30, 58),
+        lightBand
+          ? pick(rng, ["#b9d882", "#cfe594", "#a6cc7a", "#e0eeae"])
+          : pick(rng, ["#2d6849", "#3a7850", "#245c43", "#37744e"]),
+        lightBand ? range(rng, 0.12, 0.2) : range(rng, 0.12, 0.18),
+        1,
+        range(rng, -0.45, 0.45),
+        range(rng, 1.15, 1.65),
+      );
+    }
+  }
+  // deeper shade pooling toward the bottom edge
+  for (let i = 0; i < 26; i++) {
+    dab(ctx, range(rng, -20, 1620), range(rng, 846, 926), range(rng, 60, 120), "#123d2e", range(rng, 0.16, 0.26), 1, rng() * 6, 2.4);
+  }
+
+  /* ---------------- grass tufts, following the hill crest ---------------- */
+  const farGreens = ["#4f8e5a", "#5d9c5f", "#74ae66", "#8cbe73", "#a4cc80", "#b8d888"];
+  const nearGreens = ["#25603f", "#2f6c4a", "#3b7d51", "#4a8f58", "#5b9d60", "#6fae66"];
+  const tufts: { x: number; y: number; depth: number }[] = [];
+  for (let i = 0; i < 96; i++) {
+    const x = range(rng, -30, 1630);
+    const top = crestY(HILL_FRONT, x);
+    const y = range(rng, top + 4, 912);
+    tufts.push({ x, y, depth: smooth(760, 900, y) });
+  }
+  tufts.sort((a, b) => a.y - b.y);
+  for (const t of tufts) {
+    const len = range(rng, 20, 34) * (0.7 + t.depth * 0.82);
+    const pal =
+      t.depth < 0.36 ? farGreens : t.depth < 0.7 ? farGreens.slice(1).concat(nearGreens.slice(2)) : nearGreens;
+    paintGrassTuft(ctx, rng, t.x, t.y, len, Math.round(range(rng, 7, 12)), pal, t.depth > 0.22);
+  }
+
+  // darker, taller tufts framing the bottom corners
+  const edgeTufts: [number, number][] = [];
+  for (let i = 0; i < 16; i++) edgeTufts.push([range(rng, -30, 250), range(rng, 902, 928)]);
+  for (let i = 0; i < 18; i++) edgeTufts.push([range(rng, 1350, 1640), range(rng, 900, 928)]);
+  for (let i = 0; i < 10; i++) edgeTufts.push([range(rng, 300, 1320), range(rng, 916, 934)]);
+  for (const [x, y] of edgeTufts) {
+    paintGrassTuft(ctx, rng, x, y, range(rng, 52, 108), Math.round(range(rng, 8, 13)), nearGreens, rng() < 0.4);
+  }
+
+  /* ---------------- wildflower drifts on the meadow slope ---------------- */
+  const drifts: [number, number, string, number][] = [
+    [180, 18, "#fffaf0", 7],
+    [255, 42, "#fffaf0", 5],
+    [430, 20, "#f8e28c", 6],
+    [505, 46, "#f8e28c", 5],
+    [650, 14, "#e8654f", 6],
+    [720, 42, "#e8654f", 5],
+    [880, 16, "#f4a58c", 7],
+    [955, 44, "#f4a58c", 5],
+    [1100, 12, "#fffaf0", 6],
+    [1170, 36, "#f8e28c", 5],
+    [1320, 16, "#e8654f", 5],
+    [1390, 40, "#f4a58c", 5],
+    [1490, 14, "#fffaf0", 6],
+    [600, 62, "#fffaf0", 6],
+    [1020, 64, "#f8e28c", 6],
+    [800, 58, "#fffaf0", 5],
+    [560, 30, "#f8e28c", 4],
+    [1240, 26, "#fffaf0", 5],
+	];
+  const flowerSpots: [number, number, number, string][] = [];
+  for (const [px, off, color, n] of drifts) {
+    for (let k = 0; k < n; k++) {
+      const fx = px + range(rng, -62, 62);
+      const fy = Math.min(908, crestY(HILL_FRONT, fx) + off + range(rng, -12, 14));
+      const depth = smooth(760, 900, fy);
+      const size = range(rng, 3.0, 4.8) * (0.75 + depth * 0.75);
+      const c = rng() < 0.84 ? color : pick(rng, ["#fffaf0", "#f8e28c", "#f4a58c", "#e8654f"]);
+      flowerSpots.push([fx, fy, size, c]);
+    }
   }
   for (let i = 0; i < 26; i++) {
-    dab(ctx, range(rng, 200, 1420), range(rng, 790, 880), range(rng, 50, 100), pick(rng, ["#a7cd78", "#8fbe6f", "#c2da88"]), 0.2, 0, 0, 2.2);
+    const fx = range(rng, 30, 1580);
+    const fy = Math.min(904, crestY(HILL_FRONT, fx) + range(rng, 12, 86));
+    flowerSpots.push([fx, fy, range(rng, 1.7, 2.7), pick(rng, ["#fffaf0", "#f8e28c", "#f4a58c"])]);
   }
-  for (let i = 0; i < 22; i++) {
-    dab(ctx, range(rng, 0, 1600), range(rng, 800, 910), range(rng, 60, 130), "#17412e", 0.18, 0, 0, 2.4);
-  }
+  flowerSpots.sort((a, b) => a[1] - b[1]);
+  for (const [fx, fy, size, color] of flowerSpots) paintFlower(ctx, rng, fx, fy, size, color);
 
-  const greens = ["#2c6645", "#3b7b4f", "#4f9259", "#66a866", "#84ba74", "#a2cb82", "#c0dc93"];
-  for (let c = 0; c < 74; c++) {
-    const cx = range(rng, -30, 1630);
-    const top = crestY(HILL_FRONT, cx);
-    const cy = range(rng, top + 10, 916);
-    const depth = smooth(740, 900, cy);
-    const blades = Math.round(range(rng, 12, 24));
-    for (let i = 0; i < blades; i++) {
-      const x = cx + range(rng, -46, 46);
-      const y = cy + range(rng, -12, 16);
-      const len = range(rng, 20, 44) * (0.65 + depth * 0.9);
-      const color = pick(rng, greens);
-      blade(ctx, x, y, len, range(rng, -8, 26) * (0.6 + depth * 0.8), color, range(rng, 1.7, 3.6), range(rng, 0.5, 0.95));
-    }
-  }
-  for (let i = 0; i < 30; i++) {
-    const x = range(rng, -20, 260);
-    const len = range(rng, 60, 130);
-    blade(ctx, x, 930, len, range(rng, -16, 24), pick(rng, ["#1e4d37", "#27593f", "#2f6847", "#3d7b4f"]), range(rng, 2.4, 4.2), range(rng, 0.6, 0.95));
-  }
-  for (let i = 0; i < 40; i++) {
-    const x = range(rng, 1360, 1640);
-    const len = range(rng, 50, 120);
-    blade(ctx, x, 930, len, range(rng, -22, 14), pick(rng, ["#1e4d37", "#27593f", "#2f6847", "#3d7b4f", "#55905c"]), range(rng, 2.2, 4), range(rng, 0.55, 0.92));
-  }
-
-  const flowerPatches: [number, number, number, string][] = [
-    [150, 838, 2.2, "#fffaf0"],
-    [300, 856, 2.0, "#f8e28c"],
-    [470, 842, 2.4, "#e8654f"],
-    [640, 870, 2.1, "#fffaf0"],
-    [790, 850, 2.3, "#f4a58c"],
-    [960, 872, 2.4, "#fffaf0"],
-    [1110, 852, 2.1, "#e8654f"],
-    [1250, 878, 2.5, "#f8e28c"],
-    [1390, 858, 2.2, "#fffaf0"],
-    [1510, 838, 2.0, "#fffaf0"],
-    [560, 890, 2.4, "#f8e28c"],
-    [1050, 898, 2.4, "#fffaf0"],
-  ];
-  for (const [px, py, base, color] of flowerPatches) {
-    const n = Math.round(range(rng, 3, 7));
-    for (let k = 0; k < n; k++) {
-      const fx = px + range(rng, -56, 56);
-      const fy = py + range(rng, -26, 20);
-      const size = base * range(rng, 0.85, 1.35) * 1.65 * (0.8 + smooth(760, 900, fy) * 0.6);
-      const c = rng() < 0.68 ? color : pick(rng, FLOWER_COLS);
-      paintFlower(ctx, rng, fx, fy, size, c);
-    }
-  }
-  for (let i = 0; i < 160; i++) {
+  // grass blades in front of the flowers to nestle them in
+  for (let i = 0; i < 120; i++) {
     const x = range(rng, -10, 1610);
-    const top = crestY(HILL_FRONT, x);
-    const y = range(rng, top + 24, 906);
-    dab(ctx, x, y, range(rng, 2.5, 5.5), pick(rng, ["#cfe393", "#9ec77f", "#f8e9b8", "#2c6645", "#5c9a62"]), range(rng, 0.5, 0.9), 0, 0, range(rng, 1.1, 1.7));
+    const y = Math.min(924, crestY(HILL_FRONT, x) + range(rng, 22, 118));
+    const depth = smooth(770, 910, y);
+    blade(
+      ctx,
+      x,
+      y,
+      range(rng, 12, 24) * (0.7 + depth * 0.7),
+      range(rng, 2, 12),
+      pick(rng, depth < 0.5 ? farGreens : nearGreens),
+      range(rng, 1.4, 2.4),
+      range(rng, 0.7, 0.92),
+    );
+  }
+
+  /* ---------------- mossy stones ---------------- */
+  for (const [rx, off, rr] of [
+    [646, 36, 10],
+    [1218, 48, 12],
+    [350, 50, 15],
+    [1516, 30, 11],
+    [858, 58, 15],
+  ] as [number, number, number][]) {
+    paintRock(ctx, rng, rx, crestY(HILL_FRONT, rx) + off, rr);
+  }
+
+  // tiny clover flowers / light flecks on the grass tips
+  for (let i = 0; i < 170; i++) {
+    const x = range(rng, -10, 1610);
+    const y = Math.min(904, crestY(HILL_FRONT, x) + range(rng, 14, 104));
+    dab(
+      ctx,
+      x,
+      y,
+      range(rng, 2.2, 4.8),
+      pick(rng, ["#cfe393", "#9ec77f", "#f8e9b8", "#2c6645", "#5c9a62", "#fffaf0"]),
+      range(rng, 0.5, 0.9),
+      0,
+      0,
+      range(rng, 1.1, 1.7),
+    );
+  }
+  ctx.restore();
+
+  /* ---------------- backlit grass fringe along the crest silhouette ---------------- */
+  for (let x = -24; x < 1630; x += 26) {
+    const jx = x + range(rng, -9, 9);
+    const y = crestY(HILL_FRONT, jx) + range(rng, 1, 5);
+    const len = range(rng, 24, 44);
+    paintGrassTuft(ctx, rng, jx, y, len, Math.round(range(rng, 5, 9)), farGreens.concat(["#c8de96", "#dcebaa"]), true);
+    if (rng() < 0.34) {
+      // a few horizon blossoms catching the sun
+      const fy = y - range(rng, 10, 24);
+      paintFlower(
+        ctx,
+        rng,
+        jx + range(rng, -10, 10),
+        fy,
+        range(rng, 2.6, 3.8),
+        pick(rng, ["#fffaf0", "#fffaf0", "#f8e28c", "#f4a58c"]),
+      );
+    }
   }
 }
 
