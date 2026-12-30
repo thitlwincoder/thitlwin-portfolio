@@ -56,7 +56,7 @@ export const projects: Project[] = [
     year: "2026 — Now",
     role: "Product, design & engineering",
     stack: ["Flutter", "Kotlin", "Jetpack Compose", "FastAPI", "AWS"],
-    accent: "#3a8f66",
+    accent: "#35705a",
     liveUrl: "https://thitkhet.pages.dev",
     liveLabel: "thitkhet.pages.dev",
     cover: img(
@@ -136,7 +136,7 @@ export const projects: Project[] = [
     year: "2026 — Now",
     role: "Design & full-stack engineering",
     stack: ["Next.js", "NestJS", "PostgreSQL", "Prisma", "Expo"],
-    accent: "#e2492f",
+    accent: "#b4452f",
     liveUrl: "https://www.momiyuri.com",
     liveLabel: "momiyuri.com",
     cover: img(
