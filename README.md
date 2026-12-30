@@ -2,20 +2,22 @@
 
 Personal portfolio of **Thit Lwin Soe**, Senior Flutter Developer — software for the way we read, learn and remember.
 
-A soft slice-of-life anime ("Daylight Edition") one-page site with two full case studies:
+A cinematic painted-landscape one-page site with two case studies:
 
 - **01 — ThitKhet Reader**: an offline-first, Myanmar-first ebook reader.
 - **02 — Momiyuri**: a JLPT N5–N1 learning platform written in Myanmar.
 
-Plus About, Experience (from the resume), Toolkit and Contact.
+Sections: hero vista → two things I've made → About → Experience (a painted road with click-to-open stops) → Toolkit → Contact.
 
 ## Stack
 
 - Next.js 16 (App Router) + React 19 + TypeScript
-- Tailwind CSS v4 (design tokens in `src/app/globals.css`)
-- `next/font`: Lora (headlines), Nunito (body), Caveat (handwritten labels)
-- **three.js** for the hero diorama: a live 3D Ghibli-style countryside — rolling fields, drifting clouds, telephone poles and wires, a little steam train crossing the track, a reader on the hill, swaying instanced grass and birds — with toon shading, ink outlines, pointer parallax and a scroll pull-back. It is lazily loaded after first paint and falls back to the inline SVG scene when WebGL is unavailable, `prefers-reduced-motion` is set, or Save-Data is on.
-- The four section illustrations (hero poster, studio, dusk, forest) are hand-built inline SVG scenes (`src/components/art/scenes.tsx`); drifting leaves and fireflies are a small canvas 2D field (`src/components/wind-field.tsx`); soft tilt and React `ViewTransition` provide the rest.
+- Tailwind CSS v4 (tokens + utilities in `src/app/globals.css`, no `tailwind.config`)
+- `next/font`: Literata (display), Source Sans 3 (body) — Latin-only on purpose; Japanese-family Google fonts pull hundreds of woff2 slices.
+- All artwork is hand-built inline SVG (`src/components/art/scenes.tsx`) in a lush summer palette, with a light grain overlay and CSS/SVG motion (cloud drift, sway, steam, floating pages, shimmer, cloud shadows, moss-puff blinks).
+- Weather is a small canvas 2D field (`src/components/scene-weather.tsx`): pollen in the hero and work rows, dandelion seeds on the Experience road, fireflies at Contact. Pauses off-screen; respects `prefers-reduced-motion`.
+- Hero parallax: `HeroArt` nudges three SVG layers (far / mid / near) with pointer and scroll via CSS variables.
+- Original hidden "moss puff" sprites peek out in several scenes; no third-party characters.
 
 ## Run it
 
@@ -37,7 +39,7 @@ pnpm build
 | Project screenshots | `public/work/<slug>/` |
 | Painted scenes | `src/components/art/scenes.tsx` |
 
-Adding a case study: add an object to `projects` in `src/content/projects.ts` and drop its images in `public/work/<slug>/`. The chapter list and `/work/[slug]` page (static params, metadata, next-project link) pick it up automatically.
+Adding a case study: add an object to `projects` in `src/content/projects.ts` and drop its images in `public/work/<slug>/`. The work row and `/work/[slug]` page (static params, metadata, next-project link) pick it up automatically; add an entry to `sceneBySlug` in `src/components/selected-work.tsx` for a painted thumbnail, otherwise the cover image is used.
 
 ## Environment
 
@@ -48,31 +50,29 @@ Adding a case study: add an object to `projects` in `src/content/projects.ts` an
 ## Deploy
 
 - **Vercel**: import the repo, no configuration needed.
-- **Cloudflare Pages / other Node hosts**: use the OpenNext adapter, or switch to a static export (`output: "export"` and `images: { unoptimized: true }` in `next.config.ts`). The site is fully static either way; set `NEXT_PUBLIC_SITE_URL` to the real domain before building.
+- **Cloudflare Pages / other Node hosts**: use the OpenNext adapter, or switch to a static export (`output: "export"` and `images: { unoptimized: true }` in `next.config.ts`). Set `NEXT_PUBLIC_SITE_URL` to the real domain before building.
 
 ## Structure
 
 ```
 src/
   app/
-    page.tsx                  home (hero, work, about, experience, toolkit, contact + JSON-LD)
-    work/[slug]/page.tsx      case study route
-    opengraph-image.tsx       1200×630 paper-and-hills social card
+    page.tsx                  home + Person JSON-LD
+    work/[slug]/page.tsx      static case studies
+    opengraph-image.tsx       1200×630 social card
     not-found.tsx             forest-path 404
     sitemap.ts, robots.ts     SEO routes
-    globals.css               Daylight tokens, type, motion, tape, tilt, view transitions
+    globals.css               tokens, type, art motion, grain, hero layers, view transitions
   components/
-    art/scenes.tsx            HeroScene, StudioScene, DuskScene, ForestScene (inline SVG)
-    hero-art.tsx              hero layering: SVG poster, 3D canvas, paper wash, wind
-    hero-3d/index.tsx         lazy mount, fallback rules, fade-in
-    hero-3d/scene.ts          three.js countryside world + animation loop
-    wind-field.tsx            canvas 2D leaves / fireflies
-    selected-work.tsx         chapter rows with a cursor-tracked postcard preview
+    art/scenes.tsx            HeroScene, ReadingHillScene, StudyDeskScene, StudioScene,
+                              JourneyRoadScene, DuskScene, ForestScene + Cloud/MossPuff/Butterfly
+    scene-weather.tsx         canvas pollen / seeds / fireflies
+    hero-art.tsx              hero layers, pointer + scroll parallax, wash, weather, grain
+    selected-work.tsx         compact illustrated project rows
     work/case-study.tsx       case study layout
-    work/case-study-sections.tsx  sticky plate + scroll-scrubbed sections
-    tilt-frame.tsx            soft CSS tilt + glare wrapper
-    hero.tsx, marquee.tsx, about.tsx, experience.tsx, toolkit.tsx, contact.tsx
+    work/case-study-sections.tsx  sticky scene + scroll-scrubbed sections
+    hero.tsx, about.tsx, experience.tsx, toolkit.tsx, contact.tsx, nav.tsx, footer.tsx
   content/
     copy.ts, projects.ts, resume.ts, site.ts
-public/work/                  case study images
+public/work/                  case study screenshots
 ```
