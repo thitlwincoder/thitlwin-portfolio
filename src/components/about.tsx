@@ -1,4 +1,5 @@
 import { StudioScene } from "@/components/art/scenes";
+import { SceneWeather } from "@/components/scene-weather";
 import { copy } from "@/content/copy";
 
 export function About() {
@@ -6,8 +7,10 @@ export function About() {
     <section id="about" className="scroll-mt-24 bg-paper py-16 sm:py-24">
       <div className="shell grid items-center gap-10 lg:grid-cols-12 lg:gap-14">
         <figure className="lg:col-span-6">
-          <div className="aspect-[4/5] overflow-hidden bg-meadow">
+          <div className="relative aspect-[4/5] overflow-hidden bg-meadow">
             <StudioScene className="h-full w-full" />
+            <SceneWeather mode="pollen" density={0.8} className="absolute inset-0 z-[2] h-full w-full" />
+            <div className="art-grain" />
           </div>
           <figcaption className="mt-3 text-sm text-smoke">{copy.about.caption}</figcaption>
         </figure>

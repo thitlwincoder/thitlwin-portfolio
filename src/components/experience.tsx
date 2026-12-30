@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { JOURNEY_STOPS, JourneyRoadScene } from "@/components/art/scenes";
+import { SceneWeather } from "@/components/scene-weather";
 import { copy } from "@/content/copy";
 import { education, experience, openSource } from "@/content/resume";
 
@@ -22,6 +23,8 @@ export function Experience() {
 
         <div className="relative mt-8 aspect-[16/9] w-full overflow-hidden bg-meadow">
           <JourneyRoadScene className="absolute inset-0 h-full w-full" />
+          <SceneWeather mode="seeds" className="absolute inset-0 z-[2] h-full w-full" />
+          <div className="art-grain" />
 
           {journey.map((stop, index) => (
             <button

@@ -7,6 +7,7 @@ export default function NotFound() {
     <main id="main" className="relative isolate min-h-[85svh] overflow-hidden">
       <div aria-hidden className="absolute inset-0 -z-10">
         <ForestScene className="h-full w-full" />
+        <div className="art-grain" />
       </div>
       <div className="absolute inset-0 -z-10 bg-gradient-to-r from-bg/90 via-bg/70 to-transparent" />
 

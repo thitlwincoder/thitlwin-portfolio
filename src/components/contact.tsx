@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { DuskScene } from "@/components/art/scenes";
+import { SceneWeather } from "@/components/scene-weather";
 import { copy } from "@/content/copy";
 import { site } from "@/content/site";
 
@@ -41,9 +42,10 @@ export function Contact() {
         className="absolute inset-0 -z-10"
         style={{
           background:
-            "linear-gradient(100deg, rgba(19,28,54,0.92) 0%, rgba(25,35,64,0.72) 48%, rgba(31,42,68,0.28) 100%)",
+            "linear-gradient(100deg, rgba(14,30,46,0.88) 0%, rgba(20,42,60,0.6) 44%, rgba(26,50,68,0.14) 100%)",
         }}
       />
+      <SceneWeather mode="fireflies" className="absolute inset-0 -z-10 h-full w-full" />
 
       <div className="shell relative flex min-h-[70svh] flex-col justify-end py-16 sm:py-24">
         <h2 className="display-section text-paper">{copy.contact.heading}</h2>
