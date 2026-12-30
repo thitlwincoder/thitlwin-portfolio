@@ -14,7 +14,8 @@ Plus About, Experience (from the resume), Toolkit and Contact.
 - Next.js 16 (App Router) + React 19 + TypeScript
 - Tailwind CSS v4 (design tokens in `src/app/globals.css`)
 - `next/font`: Lora (headlines), Nunito (body), Caveat (handwritten labels)
-- Zero animation or 3D libraries. The four illustrations are hand-built inline SVG scenes (`src/components/art/scenes.tsx`); drifting leaves and fireflies are a small canvas 2D field (`src/components/wind-field.tsx`); pointer parallax, soft tilt and React `ViewTransition` provide the rest.
+- **three.js** for the hero diorama: a live 3D Ghibli-style countryside — rolling fields, drifting clouds, telephone poles and wires, a little steam train crossing the track, a reader on the hill, swaying instanced grass and birds — with toon shading, ink outlines, pointer parallax and a scroll pull-back. It is lazily loaded after first paint and falls back to the inline SVG scene when WebGL is unavailable, `prefers-reduced-motion` is set, or Save-Data is on.
+- The four section illustrations (hero poster, studio, dusk, forest) are hand-built inline SVG scenes (`src/components/art/scenes.tsx`); drifting leaves and fireflies are a small canvas 2D field (`src/components/wind-field.tsx`); soft tilt and React `ViewTransition` provide the rest.
 
 ## Run it
 
@@ -62,7 +63,9 @@ src/
     globals.css               Daylight tokens, type, motion, tape, tilt, view transitions
   components/
     art/scenes.tsx            HeroScene, StudioScene, DuskScene, ForestScene (inline SVG)
-    hero-art.tsx              hero painting, paper wash, pointer parallax
+    hero-art.tsx              hero layering: SVG poster, 3D canvas, paper wash, wind
+    hero-3d/index.tsx         lazy mount, fallback rules, fade-in
+    hero-3d/scene.ts          three.js countryside world + animation loop
     wind-field.tsx            canvas 2D leaves / fireflies
     selected-work.tsx         chapter rows with a cursor-tracked postcard preview
     work/case-study.tsx       case study layout
