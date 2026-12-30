@@ -37,7 +37,7 @@ export function Contact() {
         : copy.contact.copyEmail;
 
   return (
-    <section id="contact" className="scroll-mt-24 py-20 pb-24 sm:py-28">
+    <section id="contact" className="scroll-mt-24 py-14 pb-16 sm:py-20 sm:pb-20">
       <div className="shell">
         <div className="reveal relative isolate overflow-hidden rounded-[2.25rem] bg-dusk text-paper shadow-[0_44px_84px_-46px_rgba(31,42,68,0.75)] sm:rounded-[2.75rem]">
           <div aria-hidden className="absolute inset-0 -z-10">
@@ -53,19 +53,14 @@ export function Contact() {
           />
           <WindField mode="fireflies" className="absolute inset-0 -z-10 h-full w-full" />
 
-          <div className="relative px-6 py-12 sm:px-12 sm:py-16 lg:px-16 lg:py-20">
+          <div className="relative px-6 py-14 sm:px-12 sm:py-20 lg:px-16 lg:py-24">
             <p className="eyebrow text-[#f2d9a8]">{copy.contact.kicker}</p>
-            <h2 className="display-section mt-6 max-w-[18ch] text-balance text-paper">
-              {copy.contact.heading}
-            </h2>
-            <p className="mt-5 max-w-xl text-[0.9375rem] leading-relaxed text-paper/80 sm:text-lg">
-              {copy.contact.sub}
-            </p>
+            <h2 className="display-section mt-4 text-paper">{copy.contact.heading}</h2>
 
-            <div className="mt-10 border-t border-paper/15 pt-9">
+            <div className="mt-9">
               <a
                 href={`mailto:${site.email}`}
-                className="group inline-flex max-w-full flex-wrap items-baseline gap-x-4 gap-y-1 break-words font-display text-[clamp(1.35rem,4vw,3.5rem)] font-semibold leading-tight tracking-tight text-paper transition-colors duration-300 hover:text-[#f6cf8b]"
+                className="group inline-flex max-w-full flex-wrap items-baseline gap-x-4 gap-y-1 break-words font-display text-[clamp(1.45rem,4.4vw,3.8rem)] font-semibold leading-tight tracking-tight text-paper transition-colors duration-300 hover:text-[#f6cf8b]"
               >
                 {site.email}
                 <span
