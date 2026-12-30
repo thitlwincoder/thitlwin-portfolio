@@ -6,7 +6,6 @@ import {
   mulberry,
   pick,
   range,
-  scatter,
   smooth,
   type Ctx,
   type Rng,
@@ -441,12 +440,241 @@ function paintHills(ctx: Ctx, rng: Rng) {
 /*  Trees                                                              */
 /* ------------------------------------------------------------------ */
 
+/** One small foliage billow: wavy shadow base, leaf dabs lit from upper-left, cap tufts and cool underside. */
+function paintMiniClump(ctx: Ctx, rng: Rng, cx: number, cy: number, r: number, tone: number) {
+  const pal = CLUMP_PALETTES[tone];
+  const n = 10;
+  const pts: [number, number][] = [];
+  for (let i = 0; i < n; i++) {
+    const a = (i / n) * Math.PI * 2;
+    const rr = r * range(rng, 0.9, 1.06);
+    pts.push([cx + Math.cos(a) * rr, cy + Math.sin(a) * rr * 0.92]);
+  }
+  ctx.save();
+  ctx.fillStyle = pal.base;
+  ctx.beginPath();
+  ctx.moveTo((pts[0][0] + pts[n - 1][0]) / 2, (pts[0][1] + pts[n - 1][1]) / 2);
+  for (let i = 0; i < n; i++) {
+    const p = pts[i];
+    const q = pts[(i + 1) % n];
+    ctx.quadraticCurveTo(p[0], p[1], (p[0] + q[0]) / 2, (p[1] + q[1]) / 2);
+  }
+  ctx.closePath();
+  ctx.fill();
+  ctx.restore();
+
+  // cool shadow mass on the underside (lower-right)
+  const shade = Math.max(3, Math.round(r * 0.18));
+  for (let i = 0; i < shade; i++) {
+    const a = range(rng, -Math.PI * 0.05, Math.PI * 0.62);
+    const d = range(rng, 0.3, 0.74) * r;
+    dab(
+      ctx,
+      cx + Math.cos(a) * d,
+      cy + Math.sin(a) * d,
+      range(rng, 0.32, 0.5) * r,
+      pick(rng, pal.dark),
+      range(rng, 0.45, 0.7),
+      1,
+      rng() * Math.PI,
+      1.1,
+    );
+  }
+
+  // packed leaf dabs lit from the upper-left
+  const count = Math.round(r * 0.72);
+  for (let i = 0; i < count; i++) {
+    const a = rng() * Math.PI * 2;
+    const d = Math.sqrt(rng()) * r * 0.94;
+    const nx = Math.cos(a) * (d / Math.max(1, r));
+    const ny = Math.sin(a) * (d / Math.max(1, r)) * 0.9;
+    const lit = -nx * 0.55 - ny * 0.78 + range(rng, -0.22, 0.22);
+    let color: string;
+    if (tone === 0) {
+      color = lit > 0.3 && rng() < 0.35 ? pick(rng, pal.body) : rng() < 0.3 ? pick(rng, pal.dark) : pick(rng, pal.body);
+    } else if (tone === 1) {
+      color =
+        lit > 0.26 && rng() < 0.58
+          ? pick(rng, pal.light)
+          : lit < -0.22 && rng() < 0.5
+            ? pick(rng, pal.dark)
+            : pick(rng, pal.body);
+    } else {
+      color =
+        lit > 0.16 && rng() < 0.72
+          ? pick(rng, pal.light)
+          : lit < -0.3 && rng() < 0.45
+            ? pick(rng, pal.dark)
+            : pick(rng, pal.body);
+    }
+    dab(
+      ctx,
+      cx + Math.cos(a) * d,
+      cy + Math.sin(a) * d * 0.9,
+      range(rng, 2.1, 4.5),
+      color,
+      range(rng, 0.7, 0.95),
+      2,
+      rng() * Math.PI,
+      range(rng, 1.15, 1.8),
+    );
+  }
+
+  // sunlit leaf tufts along the upper-left rim
+  if (tone >= 1) {
+    const caps = Math.max(2, Math.round(r * 0.22));
+    for (let i = 0; i < caps; i++) {
+      const a = range(rng, Math.PI * 0.82, Math.PI * 1.88);
+      const rr = r * range(rng, 0.72, 0.98);
+      const tx = cx + Math.cos(a) * rr;
+      const ty = cy + Math.sin(a) * rr * 0.92;
+      for (let k = 0; k < 2; k++) {
+        dab(
+          ctx,
+          tx + range(rng, -3, 3),
+          ty + range(rng, -3, 3),
+          range(rng, 1.4, 2.8),
+          pick(rng, pal.light),
+          range(rng, 0.72, 0.94),
+          2,
+          rng() * Math.PI,
+          range(rng, 1.15, 1.7),
+        );
+      }
+    }
+  }
+
+  // shadowed lower-right rim separates overlapping billows
+  if (tone >= 1) {
+    const rim = Math.max(2, Math.round(r * 0.16));
+    for (let i = 0; i < rim; i++) {
+      const a = range(rng, -0.15, Math.PI * 0.6);
+      const rr = r * range(rng, 0.82, 1.0);
+      dab(
+        ctx,
+        cx + Math.cos(a) * rr,
+        cy + Math.sin(a) * rr * 0.92,
+        range(rng, 1.8, 3.4),
+        pick(rng, pal.dark),
+        range(rng, 0.5, 0.7),
+        2,
+        rng() * Math.PI,
+        range(rng, 1.15, 1.6),
+      );
+    }
+  }
+}
+
+const TREE_CLUMPS: [number, number, number, number][] = [
+  // dx, dy, radius (all × tree r), base tone (0 back, 1 mid, 2 lit)
+  [-0.62, -1.04, 0.62, 0],
+  [0.58, -1.0, 0.58, 0],
+  [0.02, -0.94, 0.66, 0],
+  [0.14, -1.26, 0.6, 0],
+  [-0.5, -1.42, 0.55, 1],
+  [0.46, -1.4, 0.55, 1],
+  [-0.16, -1.62, 0.52, 1],
+  [0.26, -1.66, 0.48, 1],
+  [-0.3, -1.86, 0.44, 2],
+  [0.28, -1.84, 0.4, 2],
+  [-0.68, -1.56, 0.34, 2],
+  [0.62, -1.54, 0.32, 2],
+];
+
+/** A small broadleaf tree beside the line: leaning trunk, two boughs, layered billows. */
 function paintTreeClump(ctx: Ctx, rng: Rng, x: number, y: number, r: number, dark = false) {
-  dab(ctx, x, y, r * 0.13, "#4c3829", 0.9, 0, 0, 2.6);
-  const base = dark ? ["#2c5b43", "#356a4b", "#3f7752"] : ["#2f6246", "#3d7652", "#4c885b"];
-  const lights = dark ? ["#4d855f", "#5c9569"] : ["#69a56c", "#84b777", "#a1c987"];
-  scatter(ctx, rng, x, y - r * 0.78, r * 0.92, r * 0.78, Math.round(r * 2.4), [r * 0.22, r * 0.42], base, [0.6, 0.92], 1);
-  scatter(ctx, rng, x - r * 0.22, y - r * 1.02, r * 0.52, r * 0.42, Math.round(r * 1.1), [r * 0.16, r * 0.3], lights, [0.5, 0.85], 2);
+  // ground shadow
+  ctx.fillStyle = "rgba(18, 40, 30, 0.34)";
+  ctx.beginPath();
+  ctx.ellipse(x + r * 0.16, y + r * 0.08, r * 0.92, r * 0.22, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  const lean = range(rng, -0.07, 0.07) * r;
+  const toneShift = dark ? 1 : 0;
+
+  // trunk + boughs behind the foliage
+  ctx.save();
+  ctx.lineCap = "round";
+  ctx.strokeStyle = "#4f3a28";
+  ctx.lineWidth = Math.max(2.4, r * 0.14);
+  ctx.beginPath();
+  ctx.moveTo(x, y + 2);
+  ctx.quadraticCurveTo(x + lean * 0.5, y - r * 0.5, x + lean, y - r * 1.12);
+  ctx.stroke();
+  ctx.strokeStyle = "rgba(196, 154, 106, 0.55)";
+  ctx.lineWidth = Math.max(1, r * 0.045);
+  ctx.beginPath();
+  ctx.moveTo(x - r * 0.05, y - 2);
+  ctx.quadraticCurveTo(x + lean * 0.5 - r * 0.05, y - r * 0.5, x + lean - r * 0.04, y - r * 0.92);
+  ctx.stroke();
+  ctx.strokeStyle = "#543d2b";
+  ctx.lineWidth = Math.max(1.8, r * 0.075);
+  ctx.beginPath();
+  ctx.moveTo(x + lean * 0.5, y - r * 0.58);
+  ctx.quadraticCurveTo(x - r * 0.2, y - r * 0.86, x - r * 0.52, y - r * 1.16);
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.moveTo(x + lean * 0.75, y - r * 0.8);
+  ctx.quadraticCurveTo(x + r * 0.32, y - r * 1.02, x + r * 0.5, y - r * 1.24);
+  ctx.stroke();
+  ctx.restore();
+
+  // layered billows (back -> mid -> lit front)
+  for (const [dx, dy, dr, baseTone] of TREE_CLUMPS) {
+    const tone = Math.max(0, Math.min(2, baseTone - toneShift));
+    paintMiniClump(ctx, rng, x + lean + dx * r, y + dy * r, dr * r, tone);
+  }
+
+  // grass + moss at the foot of the trunk
+  for (let k = 0; k < 5; k++) {
+    blade(
+      ctx,
+      x + range(rng, -r * 0.16, r * 0.2),
+      y + range(rng, -1, 3),
+      range(rng, r * 0.2, r * 0.36),
+      range(rng, -5, 7),
+      pick(rng, ["#2f6647", "#3d7a52", "#4c8a5b", "#256044"]),
+      range(rng, 1.1, 1.9),
+      0.85,
+    );
+  }
+  for (let k = 0; k < 4; k++) {
+    dab(
+      ctx,
+      x + range(rng, -r * 0.14, r * 0.14),
+      y - range(rng, 0, r * 0.16),
+      range(rng, 2.2, 4),
+      pick(rng, ["#4e8a5a", "#63a065", "#3f7a52"]),
+      range(rng, 0.5, 0.78),
+      2,
+      rng() * Math.PI,
+      1.4,
+    );
+  }
+}
+
+/** Low roadside shrub made from three small billows. */
+function paintShrub(ctx: Ctx, rng: Rng, x: number, y: number, r: number, dark = false) {
+  ctx.fillStyle = "rgba(18, 40, 30, 0.3)";
+  ctx.beginPath();
+  ctx.ellipse(x + r * 0.12, y + r * 0.08, r * 1.05, r * 0.26, 0, 0, Math.PI * 2);
+  ctx.fill();
+  const shift = dark ? 1 : 0;
+  paintMiniClump(ctx, rng, x - r * 0.48, y - r * 0.48, r * 0.62, Math.max(0, Math.min(2, 1 - shift)));
+  paintMiniClump(ctx, rng, x + r * 0.46, y - r * 0.44, r * 0.58, Math.max(0, Math.min(2, 1 - shift)));
+  paintMiniClump(ctx, rng, x + range(rng, -0.08, 0.08) * r, y - r * 0.78, r * 0.68, Math.max(0, Math.min(2, 2 - shift)));
+  for (let k = 0; k < 6; k++) {
+    blade(
+      ctx,
+      x + range(rng, -r, r),
+      y + range(rng, -2, 3),
+      range(rng, r * 0.4, r * 0.85),
+      range(rng, -4, 8),
+      pick(rng, ["#2f6647", "#3d7a52", "#4c8a5b"]),
+      range(rng, 1.1, 1.9),
+      0.85,
+    );
+  }
 }
 
 type Clump = [number, number, number]; // local x, y, radius
@@ -2016,12 +2244,36 @@ export function paintHeroLand(ctx: Ctx) {
   paintHorizon(ctx, rng);
   paintHills(ctx, rng);
 
-  // small tree clusters (behind the railway)
-  paintTreeClump(ctx, rng, 150, 610, 54, true);
-  paintTreeClump(ctx, rng, 240, 600, 38, true);
-  paintTreeClump(ctx, rng, 430, heroTrackY(430) - 46, 36, true);
-  paintTreeClump(ctx, rng, 1560, heroTrackY(1560) - 44, 44, false);
-  paintTreeClump(ctx, rng, 1626, heroTrackY(1626) - 36, 34, true);
+  // small trees along the railway: a far grove on the left hill, a few nearer the line
+  for (const [tx, ty, tr, dark] of [
+    [64, 606, 32, true],
+    [122, 592, 27, true],
+    [186, 604, 37, false],
+    [256, 594, 29, true],
+    [314, 612, 33, true],
+    [386, 616, 28, false],
+    [452, 676, 31, false],
+    [518, 682, 25, true],
+    [598, 686, 29, false],
+    [646, 690, 21, true],
+    [1488, 634, 29, true],
+    [1562, 640, 34, false],
+    [1638, 646, 26, true],
+  ] as [number, number, number, boolean][]) {
+    paintTreeClump(ctx, rng, tx, ty, tr, dark);
+  }
+  // low shrubs scattered between the grove and the embankment
+  for (const [sx, sy, sr, dark] of [
+    [94, 646, 17, true],
+    [286, 632, 14, true],
+    [420, 662, 16, false],
+    [560, 676, 12, true],
+    [612, 688, 10, true],
+    [1512, 664, 13, true],
+    [1588, 668, 12, false],
+  ] as [number, number, number, boolean][]) {
+    paintShrub(ctx, rng, sx, sy, sr, dark);
+  }
 
   // giant camphor behind the station, dome fully inside the frame
   const treeX = 1268;
