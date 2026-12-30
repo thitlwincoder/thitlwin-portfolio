@@ -1030,36 +1030,6 @@ function paintBigTree(ctx: Ctx, rng: Rng, x: number, y: number, s: number) {
   /* ---------------- sunlit front clumps ---------------- */
   for (const c of CANOPY_FRONT) paintCanopyClump(ctx, rng, c[0], c[1], c[2], 2);
 
-  // sunlit leaf flecks along the top-left silhouette
-  for (let i = 0; i < 26; i++) {
-    const a = range(rng, Math.PI * 0.9, Math.PI * 1.62);
-    const rr = range(rng, 0.94, 1.04);
-    dab(
-      ctx,
-      -10 + Math.cos(a) * 272 * rr,
-      -226 + Math.sin(a) * 140 * rr,
-      range(rng, 3, 6),
-      pick(rng, ["#d9eba6", "#c7e295", "#edf5c0", "#9fcd80"]),
-      range(rng, 0.55, 0.9),
-      2,
-      rng() * Math.PI,
-      range(rng, 1.3, 2),
-    );
-  }
-  // a few loose leaf flecks off the crown
-  for (let i = 0; i < 7; i++) {
-    dab(
-      ctx,
-      range(rng, -294, -140),
-      range(rng, -318, -168),
-      range(rng, 2.2, 3.6),
-      pick(rng, ["#c7e295", "#a9d184", "#e2f0b4"]),
-      range(rng, 0.55, 0.85),
-      2,
-      rng() * Math.PI,
-      range(rng, 1.4, 2),
-    );
-  }
   ctx.restore();
 }
 
